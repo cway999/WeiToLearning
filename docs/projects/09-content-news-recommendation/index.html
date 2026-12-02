@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Project 09: Content-Based News Recommendation from Scratch – Wei to Learn</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../typography.css">
+<link rel="stylesheet" href="../../site-layout.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Wei to Learn</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog/index.html"> 
+<span class="menu-text">Technical Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#table-of-contents" id="toc-table-of-contents" class="nav-link active" data-scroll-target="#table-of-contents">Table of Contents</a></li>
+  <li><a href="#the-recommendation-problem" id="toc-the-recommendation-problem" class="nav-link" data-scroll-target="#the-recommendation-problem">01. The recommendation problem</a></li>
+  <li><a href="#setup-and-imports" id="toc-setup-and-imports" class="nav-link" data-scroll-target="#setup-and-imports">02. Setup and imports</a></li>
+  <li><a href="#simulate-a-small-news-catalog" id="toc-simulate-a-small-news-catalog" class="nav-link" data-scroll-target="#simulate-a-small-news-catalog">03. Simulate a small news catalog</a></li>
+  <li><a href="#clean-the-articles-and-examine-text" id="toc-clean-the-articles-and-examine-text" class="nav-link" data-scroll-target="#clean-the-articles-and-examine-text">04. Clean the articles and examine text</a></li>
+  <li><a href="#simulate-readers-and-reading-histories" id="toc-simulate-readers-and-reading-histories" class="nav-link" data-scroll-target="#simulate-readers-and-reading-histories">05. Simulate readers and reading histories</a></li>
+  <li><a href="#train-validation-and-test-users" id="toc-train-validation-and-test-users" class="nav-link" data-scroll-target="#train-validation-and-test-users">06. Train, validation and test users</a></li>
+  <li><a href="#cosine-similarity-a-two-number-example" id="toc-cosine-similarity-a-two-number-example" class="nav-link" data-scroll-target="#cosine-similarity-a-two-number-example">07. Cosine similarity: a two-number example</a></li>
+  <li><a href="#from-words-to-numbers-tf-and-idf" id="toc-from-words-to-numbers-tf-and-idf" class="nav-link" data-scroll-target="#from-words-to-numbers-tf-and-idf">08. From words to numbers: TF and IDF</a></li>
+  <li><a href="#implement-tf-idf-completely-with-numpy" id="toc-implement-tf-idf-completely-with-numpy" class="nav-link" data-scroll-target="#implement-tf-idf-completely-with-numpy">09. Implement TF-IDF completely with NumPy</a></li>
+  <li><a href="#repeat-tf-idf-with-scikit-learn" id="toc-repeat-tf-idf-with-scikit-learn" class="nav-link" data-scroll-target="#repeat-tf-idf-with-scikit-learn">10. Repeat TF-IDF with scikit-learn</a></li>
+  <li><a href="#build-a-reader-profile-from-article-vectors" id="toc-build-a-reader-profile-from-article-vectors" class="nav-link" data-scroll-target="#build-a-reader-profile-from-article-vectors">11. Build a reader profile from article vectors</a></li>
+  <li><a href="#recall5-and-ndcg5-with-actual-numbers" id="toc-recall5-and-ndcg5-with-actual-numbers" class="nav-link" data-scroll-target="#recall5-and-ndcg5-with-actual-numbers">12. Recall@5 and NDCG@5, with actual numbers</a></li>
+  <li><a href="#baseline-and-tf-idf-validation-results" id="toc-baseline-and-tf-idf-validation-results" class="nav-link" data-scroll-target="#baseline-and-tf-idf-validation-results">13. Baseline and TF-IDF validation results</a></li>
+  <li><a href="#why-try-a-transformer" id="toc-why-try-a-transformer" class="nav-link" data-scroll-target="#why-try-a-transformer">14. Why try a Transformer?</a></li>
+  <li><a href="#self-attention-with-a-two-token-numeric-example" id="toc-self-attention-with-a-two-token-numeric-example" class="nav-link" data-scroll-target="#self-attention-with-a-two-token-numeric-example">15. Self-attention with a two-token numeric example</a></li>
+  <li><a href="#token-ids-and-padding-for-the-transformer" id="toc-token-ids-and-padding-for-the-transformer" class="nav-link" data-scroll-target="#token-ids-and-padding-for-the-transformer">16. Token IDs and padding for the Transformer</a></li>
+  <li><a href="#build-one-tiny-transformer-encoder" id="toc-build-one-tiny-transformer-encoder" class="nav-link" data-scroll-target="#build-one-tiny-transformer-encoder">17. Build one tiny Transformer Encoder</a></li>
+  <li><a href="#train-the-transformer-on-article-subtopics" id="toc-train-the-transformer-on-article-subtopics" class="nav-link" data-scroll-target="#train-the-transformer-on-article-subtopics">18. Train the Transformer on article subtopics</a></li>
+  <li><a href="#use-transformer-article-vectors-for-recommendation" id="toc-use-transformer-article-vectors-for-recommendation" class="nav-link" data-scroll-target="#use-transformer-article-vectors-for-recommendation">19. Use Transformer article vectors for recommendation</a>
+  <ul class="collapse">
+  <li><a href="#why-can-topic-classification-accuracy-be-high-while-recommendation-quality-is-lower" id="toc-why-can-topic-classification-accuracy-be-high-while-recommendation-quality-is-lower" class="nav-link" data-scroll-target="#why-can-topic-classification-accuracy-be-high-while-recommendation-quality-is-lower">Why can topic-classification accuracy be high while recommendation quality is lower?</a></li>
+  </ul></li>
+  <li><a href="#model-selection-and-the-held-out-test" id="toc-model-selection-and-the-held-out-test" class="nav-link" data-scroll-target="#model-selection-and-the-held-out-test">20. Model selection and the held-out test</a></li>
+  <li><a href="#inspect-actual-recommendations-for-one-reader" id="toc-inspect-actual-recommendations-for-one-reader" class="nav-link" data-scroll-target="#inspect-actual-recommendations-for-one-reader">21. Inspect actual recommendations for one reader</a></li>
+  <li><a href="#simple-production-monitoring" id="toc-simple-production-monitoring" class="nav-link" data-scroll-target="#simple-production-monitoring">22. Simple production monitoring</a></li>
+  <li><a href="#when-should-we-use-each-method" id="toc-when-should-we-use-each-method" class="nav-link" data-scroll-target="#when-should-we-use-each-method">23. When should we use each method?</a></li>
+  <li><a href="#practice-exercises-and-further-reading" id="toc-practice-exercises-and-further-reading" class="nav-link" data-scroll-target="#practice-exercises-and-further-reading">24. Practice exercises and further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Project 09: Content-Based News Recommendation from Scratch</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Beginner Machine Learning Series · NumPy → scikit-learn → Transformer</strong></p>
+<section id="table-of-contents" class="level2">
+<h2 class="anchored" data-anchor-id="table-of-contents">Table of Contents</h2>
+<ol type="1">
+<li><a href="#section-01">The recommendation problem</a></li>
+<li><a href="#section-02">Setup and imports</a></li>
+<li><a href="#section-03">Simulate a small news catalog</a></li>
+<li><a href="#section-04">Clean the articles and examine text</a></li>
+<li><a href="#section-05">Simulate readers and reading histories</a></li>
+<li><a href="#section-06">Train, validation and test users</a></li>
+<li><a href="#section-07">Cosine similarity: a two-number example</a></li>
+<li><a href="#section-08">From words to numbers: TF and IDF</a></li>
+<li><a href="#section-09">Implement TF-IDF completely with NumPy</a></li>
+<li><a href="#section-10">Repeat TF-IDF with scikit-learn</a></li>
+<li><a href="#section-11">Build a reader profile from article vectors</a></li>
+<li><a href="#section-12">Recall@5 and NDCG@5, with actual numbers</a></li>
+<li><a href="#section-13">Baseline and TF-IDF validation results</a></li>
+<li><a href="#section-14">Why try a Transformer?</a></li>
+<li><a href="#section-15">Self-attention with a two-token numeric example</a></li>
+<li><a href="#section-16">Token IDs and padding for the Transformer</a></li>
+<li><a href="#section-17">Build one tiny Transformer Encoder</a></li>
+<li><a href="#section-18">Train the Transformer on article subtopics</a></li>
+<li><a href="#section-19">Use Transformer article vectors for recommendation</a></li>
+<li><a href="#section-20">Model selection and the held-out test</a></li>
+<li><a href="#section-21">Inspect actual recommendations for one reader</a></li>
+<li><a href="#section-22">Simple production monitoring</a></li>
+<li><a href="#section-23">When should we use each method?</a></li>
+<li><a href="#section-24">Practice exercises and further reading</a></li>
+</ol>
+<p><strong>How to use this notebook:</strong> Read each Markdown cell, predict the small example output, then run the next Python cell. All news text is synthetic.</p>
+<p><a id="section-01"></a></p>
+</section>
+<section id="the-recommendation-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-recommendation-problem">01. The recommendation problem</h2>
+<p><strong>Business question:</strong> Given a reader’s previous news articles, which <strong>unread</strong> news stories should we recommend next?</p>
+<p>This project compares three ways to represent article text:</p>
+<ol type="1">
+<li><strong>NumPy from scratch:</strong> TF-IDF vectors + cosine similarity.</li>
+<li><strong>scikit-learn:</strong> <code>TfidfVectorizer</code> + the same cosine-similarity recommender.</li>
+<li><strong>Small Transformer Encoder:</strong> A trainable representation of article text using PyTorch. We first write self-attention with NumPy so its math is visible.</li>
+</ol>
+<p>All three recommenders use exactly the same <strong>user profile</strong>: average the vectors of articles the reader already read. They rank unseen articles by cosine similarity to that profile.</p>
+<p><strong>Content-based</strong> means we recommend based on the <em>content</em> of the articles a user liked. We do not train user-ID embeddings or use other users’ interactions to compute the recommendation score.</p>
+<blockquote class="blockquote">
+<p>Every headline in this dataset is fictional. The dataset contains no live news, and the reported metrics are results on synthetic preferences, not production results.</p>
+</blockquote>
+<p><a id="section-02"></a></p>
+</section>
+<section id="setup-and-imports" class="level2">
+<h2 class="anchored" data-anchor-id="setup-and-imports">02. Setup and imports</h2>
+<p>We use NumPy and Pandas for data, scikit-learn to verify TF-IDF, and PyTorch for a <strong>small</strong> Transformer. The Transformer is not pretrained: it learns from our toy article labels, so it is not comparable to a pretrained language model.</p>
+<p>If needed, uncomment the installation line. Set the seed so you can reproduce outputs.</p>
+<div id="e1d8831e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:12.042073Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:12.041989Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.896945Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.896210Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># %pip install numpy pandas matplotlib scikit-learn torch</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> TfidfVectorizer</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics.pairwise <span class="im">import</span> cosine_similarity</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>SEED <span class="op">=</span> <span class="dv">42</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(SEED)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>np.random.seed(SEED)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(SEED)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>torch.set_num_threads(<span class="dv">2</span>)   <span class="co"># Keep CPU execution predictable for this tiny notebook.</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'NumPy:'</span>, np.__version__, <span class="st">'| PyTorch:'</span>, torch.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>NumPy: 2.3.5 | PyTorch: 2.10.0+cpu</code></pre>
+</div>
+</div>
+<p><a id="section-03"></a></p>
+</section>
+<section id="simulate-a-small-news-catalog" class="level2">
+<h2 class="anchored" data-anchor-id="simulate-a-small-news-catalog">03. Simulate a small news catalog</h2>
+<p>We generate <strong>360 articles</strong>, organized into six broad categories with three subtopics each. Every subtopic has 20 articles.</p>
+<p>Each article includes a <strong>headline</strong>, <strong>summary</strong>, <strong>category</strong> and <strong>subtopic</strong>. Only the headline and summary become the recommender’s text input.</p>
+<p>We deliberately reuse some words within a subtopic and vary others. This makes it possible for a lexical method like TF-IDF to detect topics while still giving the neural model something to learn.</p>
+<p>The article category and subtopic labels are <em>ground truth metadata</em> in the simulator. NumPy and scikit-learn will not use these labels. Later, the Transformer will use subtopic labels for an <strong>auxiliary supervised training task</strong>; we will keep that distinction explicit.</p>
+<div id="7d2dbd89" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.898528Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.898271Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.922731Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.921822Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each subtopic contains several related keywords.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># They are made-up news themes, not real headlines.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>TOPICS <span class="op">=</span> {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Technology'</span>: {</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">'AI'</span>: [<span class="st">'neural'</span>, <span class="st">'model'</span>, <span class="st">'algorithm'</span>, <span class="st">'machine'</span>, <span class="st">'inference'</span>, <span class="st">'research'</span>],</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Security'</span>: [<span class="st">'cyber'</span>, <span class="st">'privacy'</span>, <span class="st">'password'</span>, <span class="st">'encryption'</span>, <span class="st">'breach'</span>, <span class="st">'security'</span>],</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Robotics'</span>: [<span class="st">'robot'</span>, <span class="st">'automation'</span>, <span class="st">'factory'</span>, <span class="st">'sensor'</span>, <span class="st">'motion'</span>, <span class="st">'hardware'</span>],</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Sports'</span>: {</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Basketball'</span>: [<span class="st">'basketball'</span>, <span class="st">'court'</span>, <span class="st">'player'</span>, <span class="st">'shooting'</span>, <span class="st">'league'</span>, <span class="st">'coach'</span>],</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Tennis'</span>: [<span class="st">'tennis'</span>, <span class="st">'racket'</span>, <span class="st">'serve'</span>, <span class="st">'tournament'</span>, <span class="st">'match'</span>, <span class="st">'court'</span>],</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Soccer'</span>: [<span class="st">'soccer'</span>, <span class="st">'goal'</span>, <span class="st">'football'</span>, <span class="st">'stadium'</span>, <span class="st">'striker'</span>, <span class="st">'league'</span>],</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Finance'</span>: {</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Stocks'</span>: [<span class="st">'stocks'</span>, <span class="st">'equity'</span>, <span class="st">'shares'</span>, <span class="st">'earnings'</span>, <span class="st">'investors'</span>, <span class="st">'market'</span>],</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Inflation'</span>: [<span class="st">'inflation'</span>, <span class="st">'prices'</span>, <span class="st">'consumer'</span>, <span class="st">'rates'</span>, <span class="st">'economy'</span>, <span class="st">'cost'</span>],</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Banking'</span>: [<span class="st">'bank'</span>, <span class="st">'loans'</span>, <span class="st">'deposits'</span>, <span class="st">'credit'</span>, <span class="st">'lending'</span>, <span class="st">'finance'</span>],</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Health'</span>: {</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Sleep'</span>: [<span class="st">'sleep'</span>, <span class="st">'rest'</span>, <span class="st">'night'</span>, <span class="st">'bedtime'</span>, <span class="st">'circadian'</span>, <span class="st">'habits'</span>],</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Fitness'</span>: [<span class="st">'fitness'</span>, <span class="st">'exercise'</span>, <span class="st">'training'</span>, <span class="st">'strength'</span>, <span class="st">'workout'</span>, <span class="st">'activity'</span>],</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Nutrition'</span>: [<span class="st">'nutrition'</span>, <span class="st">'diet'</span>, <span class="st">'protein'</span>, <span class="st">'food'</span>, <span class="st">'vitamins'</span>, <span class="st">'meals'</span>],</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Travel'</span>: {</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Mountains'</span>: [<span class="st">'mountain'</span>, <span class="st">'hiking'</span>, <span class="st">'trails'</span>, <span class="st">'summit'</span>, <span class="st">'outdoors'</span>, <span class="st">'valley'</span>],</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Beaches'</span>: [<span class="st">'beach'</span>, <span class="st">'ocean'</span>, <span class="st">'coast'</span>, <span class="st">'island'</span>, <span class="st">'sand'</span>, <span class="st">'waves'</span>],</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Cities'</span>: [<span class="st">'city'</span>, <span class="st">'museum'</span>, <span class="st">'transport'</span>, <span class="st">'streets'</span>, <span class="st">'hotels'</span>, <span class="st">'tourism'</span>],</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Entertainment'</span>: {</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Movies'</span>: [<span class="st">'movies'</span>, <span class="st">'film'</span>, <span class="st">'cinema'</span>, <span class="st">'director'</span>, <span class="st">'actors'</span>, <span class="st">'screen'</span>],</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Music'</span>: [<span class="st">'music'</span>, <span class="st">'album'</span>, <span class="st">'concert'</span>, <span class="st">'songs'</span>, <span class="st">'artist'</span>, <span class="st">'studio'</span>],</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Games'</span>: [<span class="st">'gaming'</span>, <span class="st">'players'</span>, <span class="st">'console'</span>, <span class="st">'game'</span>, <span class="st">'levels'</span>, <span class="st">'interactive'</span>],</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> category, subtopics <span class="kw">in</span> TOPICS.items():</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> subtopic, words <span class="kw">in</span> subtopics.items():</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> number <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">20</span>):</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Choose different keywords for different articles.</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>            w <span class="op">=</span> rng.choice(words, size<span class="op">=</span><span class="dv">4</span>, replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>            title <span class="op">=</span> <span class="ss">f'New report explores </span><span class="sc">{</span>w[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> and </span><span class="sc">{</span>w[<span class="dv">1</span>]<span class="sc">}</span><span class="ss">'</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>            summary <span class="op">=</span> (</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>                <span class="ss">f'Experts discuss </span><span class="sc">{</span>w[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> with </span><span class="sc">{</span>w[<span class="dv">2</span>]<span class="sc">}</span><span class="ss">. '</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>                <span class="ss">f'The article explains </span><span class="sc">{</span>w[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> and </span><span class="sc">{</span>w[<span class="dv">3</span>]<span class="sc">}</span><span class="ss"> for readers.'</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>            rows.append({</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>                <span class="st">'article_id'</span>: <span class="bu">len</span>(rows),</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>                <span class="st">'category'</span>: category,</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>                <span class="st">'subtopic'</span>: subtopic,</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>                <span class="st">'title'</span>: title,</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>                <span class="st">'summary'</span>: summary,</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>                <span class="st">'published_day'</span>: <span class="bu">int</span>(rng.integers(<span class="dv">1</span>, <span class="dv">121</span>)),</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>            })</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>articles <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="co"># Add a few artificial data-quality problems.</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>raw_articles <span class="op">=</span> pd.concat([articles, articles.iloc[:<span class="dv">6</span>]], ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>raw_articles.loc[[<span class="dv">10</span>, <span class="dv">45</span>, <span class="dv">91</span>], <span class="st">'summary'</span>] <span class="op">=</span> np.nan</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Raw rows:'</span>, <span class="bu">len</span>(raw_articles))</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Duplicate article IDs:'</span>, raw_articles.duplicated(<span class="st">'article_id'</span>).<span class="bu">sum</span>())</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(raw_articles.head(<span class="dv">3</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Raw rows: 366
+Duplicate article IDs: 6
+ article_id   category subtopic                                    title                                                                                        summary  published_day
+          0 Technology       AI New report explores algorithm and neural Experts discuss algorithm with inference. The article explains neural and machine for readers.             84
+          1 Technology       AI   New report explores neural and machine  Experts discuss neural with research. The article explains machine and algorithm for readers.             95
+          2 Technology       AI  New report explores algorithm and model   Experts discuss algorithm with neural. The article explains model and inference for readers.            112</code></pre>
+</div>
+</div>
+<p><a id="section-04"></a></p>
+</section>
+<section id="clean-the-articles-and-examine-text" class="level2">
+<h2 class="anchored" data-anchor-id="clean-the-articles-and-examine-text">04. Clean the articles and examine text</h2>
+<p><strong>Why clean?</strong> Duplicates produce repeated recommendations. Missing text can cause errors in tokenization.</p>
+<p>We remove duplicates by <code>article_id</code>, replace a missing title or summary with an empty string, and join the fields into one <code>text</code> column. We do <strong>not</strong> use the hidden subtopic column as a recommender feature.</p>
+<div id="6f32e6a2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.923829Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.923714Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.933269Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.932513Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>articles <span class="op">=</span> raw_articles.drop_duplicates(<span class="st">'article_id'</span>).copy()</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>articles[<span class="st">'title'</span>] <span class="op">=</span> articles[<span class="st">'title'</span>].fillna(<span class="st">''</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>articles[<span class="st">'summary'</span>] <span class="op">=</span> articles[<span class="st">'summary'</span>].fillna(<span class="st">''</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>articles[<span class="st">'text'</span>] <span class="op">=</span> (articles[<span class="st">'title'</span>] <span class="op">+</span> <span class="st">' '</span> <span class="op">+</span> articles[<span class="st">'summary'</span>]).<span class="bu">str</span>.strip()</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>articles <span class="op">=</span> articles.sort_values(<span class="st">'article_id'</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> articles[<span class="st">'article_id'</span>].tolist() <span class="op">==</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="bu">len</span>(articles)))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(articles) <span class="op">==</span> <span class="dv">360</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Clean articles:'</span>, <span class="bu">len</span>(articles))</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Number of articles by category:'</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(articles[<span class="st">'category'</span>].value_counts().sort_index())</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">One news article:'</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(articles.loc[<span class="dv">0</span>, [<span class="st">'title'</span>, <span class="st">'summary'</span>, <span class="st">'category'</span>, <span class="st">'subtopic'</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Clean articles: 360
+
+Number of articles by category:
+category
+Entertainment    60
+Finance          60
+Health           60
+Sports           60
+Technology       60
+Travel           60
+Name: count, dtype: int64
+
+One news article:
+title                New report explores algorithm and neural
+summary     Experts discuss algorithm with inference. The ...
+category                                           Technology
+subtopic                                                   AI
+Name: 0, dtype: object</code></pre>
+</div>
+</div>
+<p><a id="section-05"></a></p>
+</section>
+<section id="simulate-readers-and-reading-histories" class="level2">
+<h2 class="anchored" data-anchor-id="simulate-readers-and-reading-histories">05. Simulate readers and reading histories</h2>
+<p>We simulate <strong>90 readers</strong>. Each reader primarily likes one subtopic and sometimes reads a second subtopic in the same broad category.</p>
+<p>For each reader we generate six distinct <em>positive</em> articles: <strong>four history articles</strong> available to our recommender and <strong>two held-out relevant articles</strong> used for evaluation. We never include the held-out articles in the reader profile.</p>
+<p>This is an intentionally controlled preference simulator; it is not a model of real user feedback, exposure bias, or changing interests.</p>
+<div id="928f4c24" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.934308Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.934167Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.960139Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.959646Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>subtopic_table <span class="op">=</span> [</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    (category, subtopic)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> category, subt <span class="kw">in</span> TOPICS.items()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> subtopic <span class="kw">in</span> subt</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>user_rows, history_rows, heldout_rows <span class="op">=</span> [], [], []</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Five users per subtopic: 18 * 5 = 90 users.</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>preferences <span class="op">=</span> subtopic_table <span class="op">*</span> <span class="dv">5</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>rng.shuffle(preferences)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> user_id, (category, favorite) <span class="kw">in</span> <span class="bu">enumerate</span>(preferences):</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    others <span class="op">=</span> [s <span class="cf">for</span> s <span class="kw">in</span> TOPICS[category] <span class="cf">if</span> s <span class="op">!=</span> favorite]</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    second <span class="op">=</span> <span class="bu">str</span>(rng.choice(others))</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    favorite_ids <span class="op">=</span> articles.index[articles[<span class="st">'subtopic'</span>] <span class="op">==</span> favorite].to_numpy()</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    second_ids <span class="op">=</span> articles.index[articles[<span class="st">'subtopic'</span>] <span class="op">==</span> second].to_numpy()</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Five favorite-topic reads plus one secondary-topic read.</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    clicked <span class="op">=</span> <span class="bu">list</span>(rng.choice(favorite_ids, size<span class="op">=</span><span class="dv">5</span>, replace<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    clicked <span class="op">+=</span> <span class="bu">list</span>(rng.choice(second_ids, size<span class="op">=</span><span class="dv">1</span>, replace<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    rng.shuffle(clicked)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    user_rows.append({</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">'user_id'</span>: user_id,</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">'favorite_subtopic'</span>: favorite,  <span class="co"># Simulator-only: never used for scoring.</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">'secondary_subtopic'</span>: second,</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> article_id <span class="kw">in</span> clicked[:<span class="dv">4</span>]:</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>        history_rows.append({<span class="st">'user_id'</span>: user_id, <span class="st">'article_id'</span>: <span class="bu">int</span>(article_id)})</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> article_id <span class="kw">in</span> clicked[<span class="dv">4</span>:]:</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>        heldout_rows.append({<span class="st">'user_id'</span>: user_id, <span class="st">'article_id'</span>: <span class="bu">int</span>(article_id)})</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> pd.DataFrame(user_rows)</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>history <span class="op">=</span> pd.DataFrame(history_rows)</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>heldout <span class="op">=</span> pd.DataFrame(heldout_rows)</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Users:'</span>, <span class="bu">len</span>(users), <span class="st">'| History clicks:'</span>, <span class="bu">len</span>(history), <span class="st">'| Held-out clicks:'</span>, <span class="bu">len</span>(heldout))</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Example reader history:'</span>)</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>example_history <span class="op">=</span> history.loc[history.user_id <span class="op">==</span> <span class="dv">0</span>, <span class="st">'article_id'</span>]</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(articles.loc[example_history, [<span class="st">'article_id'</span>, <span class="st">'subtopic'</span>, <span class="st">'title'</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Users: 90 | History clicks: 360 | Held-out clicks: 180
+
+Example reader history:
+ article_id   subtopic                                       title
+         74 Basketball New report explores basketball and shooting
+         76 Basketball       New report explores player and league
+         71 Basketball        New report explores coach and league
+         72 Basketball New report explores shooting and basketball</code></pre>
+</div>
+</div>
+<p><a id="section-06"></a></p>
+</section>
+<section id="train-validation-and-test-users" class="level2">
+<h2 class="anchored" data-anchor-id="train-validation-and-test-users">06. Train, validation and test users</h2>
+<p>We split by <strong>user</strong>, not by click row, so a user’s evaluation results cannot influence the selection of a model used for the same reader.</p>
+<ul>
+<li><strong>Training users:</strong> Included to represent the training setting and popularity baseline; their held-out clicks are not used to choose a model.</li>
+<li><strong>Validation users:</strong> Compare recommender alternatives and select one.</li>
+<li><strong>Test users:</strong> Assess the selected recommender <em>once</em>.</li>
+</ul>
+<p>For the Transformer, a separate <strong>article-level train/validation split</strong> controls its <em>subtopic-classification</em> training. That supervised task is distinct from recommender model selection.</p>
+<div id="ce48c161" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.961394Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.961297Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.965812Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.965229Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>user_ids <span class="op">=</span> users[<span class="st">'user_id'</span>].to_numpy()</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>train_user_ids, remaining <span class="op">=</span> train_test_split(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    user_ids, test_size<span class="op">=</span><span class="fl">0.40</span>, random_state<span class="op">=</span>SEED,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>val_user_ids, test_user_ids <span class="op">=</span> train_test_split(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    remaining, test_size<span class="op">=</span><span class="fl">0.50</span>, random_state<span class="op">=</span>SEED,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Training users:'</span>, <span class="bu">len</span>(train_user_ids))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Validation users:'</span>, <span class="bu">len</span>(val_user_ids))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Test users:'</span>, <span class="bu">len</span>(test_user_ids))</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># These groups have no overlapping user IDs.</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(<span class="bu">set</span>(train_user_ids) <span class="op">&amp;</span> <span class="bu">set</span>(val_user_ids)) <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(<span class="bu">set</span>(val_user_ids) <span class="op">&amp;</span> <span class="bu">set</span>(test_user_ids)) <span class="op">==</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Training users: 54
+Validation users: 18
+Test users: 18</code></pre>
+</div>
+</div>
+<p><a id="section-07"></a></p>
+</section>
+<section id="cosine-similarity-a-two-number-example" class="level2">
+<h2 class="anchored" data-anchor-id="cosine-similarity-a-two-number-example">07. Cosine similarity: a two-number example</h2>
+<p>How can we decide whether two articles are similar? After we convert their text to numerical vectors, we can use <strong>cosine similarity</strong>:</p>
+<p><span class="math display">\[\operatorname{cosine}(a,b)=\frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}\]</span></p>
+<p>Consider a tiny vocabulary with two words: <code>ai</code> and <code>sports</code>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Item</th>
+<th style="text-align: right;">AI coordinate</th>
+<th style="text-align: right;">Sports coordinate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reader profile</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>AI story</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Sports story</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+<p>For the reader and AI story: dot product is <code>2×3 + 0×0 = 6</code>, and vector lengths are 2 and 3. Their cosine similarity is <code>6/(2×3) = 1</code>.</p>
+<p>For the reader and sports story: dot product is 0, so similarity is 0. The reader should see the AI story first.</p>
+<div id="5008ca77" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.967090Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.966970Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.970786Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.970249Z&quot;}}" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cosine_from_scratch(a, b):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Compute cosine similarity between two 1-D numeric vectors."""</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    dot_product <span class="op">=</span> np.<span class="bu">sum</span>(a <span class="op">*</span> b)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    length_a <span class="op">=</span> np.sqrt(np.<span class="bu">sum</span>(a<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    length_b <span class="op">=</span> np.sqrt(np.<span class="bu">sum</span>(b<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> length_a <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> length_b <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="fl">0.0</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dot_product <span class="op">/</span> (length_a <span class="op">*</span> length_b)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>reader <span class="op">=</span> np.array([<span class="fl">2.</span>, <span class="fl">0.</span>])</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>ai_story <span class="op">=</span> np.array([<span class="fl">3.</span>, <span class="fl">0.</span>])</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>sports_story <span class="op">=</span> np.array([<span class="fl">0.</span>, <span class="fl">4.</span>])</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'AI similarity:'</span>, cosine_from_scratch(reader, ai_story))</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Sports similarity:'</span>, cosine_from_scratch(reader, sports_story))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>AI similarity: 1.0
+Sports similarity: 0.0</code></pre>
+</div>
+</div>
+<p><a id="section-08"></a></p>
+</section>
+<section id="from-words-to-numbers-tf-and-idf" class="level2">
+<h2 class="anchored" data-anchor-id="from-words-to-numbers-tf-and-idf">08. From words to numbers: TF and IDF</h2>
+<p>TF-IDF = <strong>Term Frequency × Inverse Document Frequency</strong>.</p>
+<ul>
+<li><strong>TF (Term Frequency):</strong> How many times does a word appear <em>in one document</em>?</li>
+<li><strong>IDF (Inverse Document Frequency):</strong> How uncommon is that word <em>across all documents</em>?</li>
+</ul>
+<p>For three toy articles:</p>
+<ol type="1">
+<li><code>ai ai chips</code></li>
+<li><code>ai chips</code></li>
+<li><code>football match</code></li>
+</ol>
+<p>The word <code>ai</code> appears twice in article 1, so <code>TF(ai, article 1) = 2</code>.</p>
+<p>The word <code>ai</code> occurs in 2 of the 3 documents, while <code>football</code> occurs in only 1. Consequently, <code>football</code> has a higher IDF and gives more information about a particular document.</p>
+<p>We will use the smoothed IDF formula used by scikit-learn:</p>
+<p><span class="math display">\[\operatorname{IDF}(w)=\log\left(\frac{1+N}{1+df(w)}\right)+1\]</span></p>
+<p>Then: <code>TF-IDF = word count × IDF</code>. Finally, divide each document vector by its L2 length. This normalization allows the dot product to equal cosine similarity.</p>
+<div id="bf0af5ae" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.972000Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.971849Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.975706Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.975092Z&quot;}}" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tokenize(text):</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Lowercase and split a string into alphabetic words."""</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> re.findall(<span class="vs">r'</span><span class="pp">[a-z]</span><span class="op">+</span><span class="vs">'</span>, text.lower())</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>toy_docs <span class="op">=</span> [<span class="st">'ai ai chips'</span>, <span class="st">'ai chips'</span>, <span class="st">'football match'</span>]</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> word <span class="kw">in</span> [<span class="st">'ai'</span>, <span class="st">'football'</span>]:</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># df = number of DOCUMENTS containing the word.</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> <span class="bu">sum</span>(word <span class="kw">in</span> <span class="bu">set</span>(tokenize(doc)) <span class="cf">for</span> doc <span class="kw">in</span> toy_docs)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    idf <span class="op">=</span> np.log((<span class="bu">len</span>(toy_docs) <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> (df <span class="op">+</span> <span class="dv">1</span>)) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f'</span><span class="sc">{</span>word<span class="sc">:8s}</span><span class="ss">: document frequency=</span><span class="sc">{</span>df<span class="sc">}</span><span class="ss">, IDF=</span><span class="sc">{</span>idf<span class="sc">:.3f}</span><span class="ss">'</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'TF(ai, first article):'</span>, tokenize(toy_docs[<span class="dv">0</span>]).count(<span class="st">'ai'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ai      : document frequency=2, IDF=1.288
+football: document frequency=1, IDF=1.693
+TF(ai, first article): 2</code></pre>
+</div>
+</div>
+<p><a id="section-09"></a></p>
+</section>
+<section id="implement-tf-idf-completely-with-numpy" class="level2">
+<h2 class="anchored" data-anchor-id="implement-tf-idf-completely-with-numpy">09. Implement TF-IDF completely with NumPy</h2>
+<p>This class implements four understandable steps:</p>
+<ol type="1">
+<li>Build a vocabulary of unique words.</li>
+<li>Count how many documents contain each word; calculate IDF.</li>
+<li>Count words in each document and multiply by IDF.</li>
+<li>Normalize each document row to unit length.</li>
+</ol>
+<p>The class does not call scikit-learn. Pay special attention to <code>self.vocab[word]</code>: it maps a word to a <strong>column index</strong> of the TF-IDF matrix. An article becomes one row in that matrix.</p>
+<div id="4a892ab4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.976829Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.976735Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.988424Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.987850Z&quot;}}" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ScratchTFIDF:</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Beginner TF-IDF implementation using only Python and NumPy."""</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> fit(<span class="va">self</span>, documents):</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Step 1: Collect all words from the training documents.</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        all_words <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> doc <span class="kw">in</span> documents:</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>            all_words.update(tokenize(doc))</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Give each word a fixed column in our matrix.</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.words <span class="op">=</span> <span class="bu">sorted</span>(all_words)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.vocab <span class="op">=</span> {word: i <span class="cf">for</span> i, word <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="va">self</span>.words)}</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Step 2: Count documents that contain each word.</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        n_docs <span class="op">=</span> <span class="bu">len</span>(documents)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        document_frequency <span class="op">=</span> np.zeros(<span class="bu">len</span>(<span class="va">self</span>.words))</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> doc <span class="kw">in</span> documents:</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> word <span class="kw">in</span> <span class="bu">set</span>(tokenize(doc)):</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>                document_frequency[<span class="va">self</span>.vocab[word]] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Smoothed IDF: rare words get larger weights.</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.idf <span class="op">=</span> np.log((<span class="dv">1</span> <span class="op">+</span> n_docs) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> document_frequency)) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> transform(<span class="va">self</span>, documents):</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>        <span class="co"># One row per article; one column per vocabulary word.</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> np.zeros((<span class="bu">len</span>(documents), <span class="bu">len</span>(<span class="va">self</span>.words)))</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> row_index, doc <span class="kw">in</span> <span class="bu">enumerate</span>(documents):</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Step 3: Count word frequency in THIS article.</span></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>            counts <span class="op">=</span> Counter(tokenize(doc))</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> word, frequency <span class="kw">in</span> counts.items():</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> word <span class="kw">in</span> <span class="va">self</span>.vocab:  <span class="co"># Ignore words not in fitted vocabulary.</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>                    col <span class="op">=</span> <span class="va">self</span>.vocab[word]</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>                    X[row_index, col] <span class="op">=</span> frequency <span class="op">*</span> <span class="va">self</span>.idf[col]</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Step 4: Normalize each document vector to length 1.</span></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>        row_lengths <span class="op">=</span> np.sqrt(np.<span class="bu">sum</span>(X<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>        row_lengths[row_lengths <span class="op">==</span> <span class="dv">0</span>] <span class="op">=</span> <span class="fl">1.0</span>  <span class="co"># Avoid division by zero.</span></span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> X <span class="op">/</span> row_lengths</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> fit_transform(<span class="va">self</span>, documents):</span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.fit(documents)</span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.transform(documents)</span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a>small_tfidf <span class="op">=</span> ScratchTFIDF()</span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a>small_vectors <span class="op">=</span> small_tfidf.fit_transform(toy_docs)</span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Vocabulary:'</span>, small_tfidf.words)</span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'TF-IDF matrix (rounded):'</span>)</span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(small_vectors, <span class="dv">3</span>))</span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a>scratch_tfidf <span class="op">=</span> ScratchTFIDF()</span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>article_numpy <span class="op">=</span> scratch_tfidf.fit_transform(articles[<span class="st">'text'</span>].tolist())</span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Full article matrix:'</span>, article_numpy.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Vocabulary: ['ai', 'chips', 'football', 'match']
+TF-IDF matrix (rounded):
+[[0.894 0.447 0.    0.   ]
+ [0.707 0.707 0.    0.   ]
+ [0.    0.    0.707 0.707]]
+Full article matrix: (360, 118)</code></pre>
+</div>
+</div>
+<p><a id="section-10"></a></p>
+</section>
+<section id="repeat-tf-idf-with-scikit-learn" class="level2">
+<h2 class="anchored" data-anchor-id="repeat-tf-idf-with-scikit-learn">10. Repeat TF-IDF with scikit-learn</h2>
+<p><code>TfidfVectorizer</code> combines the same operations in one call: tokenization, vocabulary construction, word counts, IDF, and normalization.</p>
+<p>In this exercise we align its token rule with our scratch implementation. We explicitly check that <strong>the numbers are equal</strong> after ordering columns by the same vocabulary.</p>
+<p>This is the correct package comparison: two implementations of <em>the same algorithm</em>. Our Transformer will be a different method.</p>
+<div id="303ad64a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:13.989621Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:13.989437Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:13.999990Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:13.999325Z&quot;}}" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>vectorizer <span class="op">=</span> TfidfVectorizer(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    lowercase<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    token_pattern<span class="op">=</span><span class="vs">r'</span><span class="fu">(?u)</span><span class="dv">\b</span><span class="pp">[a-z]</span><span class="op">+</span><span class="dv">\b</span><span class="vs">'</span>,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    norm<span class="op">=</span><span class="st">'l2'</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    smooth_idf<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>article_sklearn_sparse <span class="op">=</span> vectorizer.fit_transform(articles[<span class="st">'text'</span>].tolist())</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Align scikit-learn columns to ScratchTFIDF's word order.</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>sklearn_words <span class="op">=</span> vectorizer.get_feature_names_out().tolist()</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> sklearn_words <span class="op">==</span> scratch_tfidf.words</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>article_sklearn <span class="op">=</span> article_sklearn_sparse.toarray()</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'scikit-learn matrix:'</span>, article_sklearn.shape)</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Max absolute TF-IDF difference:'</span>,</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>      np.<span class="bu">max</span>(np.<span class="bu">abs</span>(article_numpy <span class="op">-</span> article_sklearn)))</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(article_numpy, article_sklearn, atol<span class="op">=</span><span class="fl">1e-10</span>)</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify cosine similarity as well.</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> article_numpy[<span class="dv">0</span>], article_numpy[<span class="dv">1</span>]</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Scratch cosine:'</span>, <span class="bu">round</span>(cosine_from_scratch(a, b), <span class="dv">5</span>))</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'sklearn cosine:'</span>, <span class="bu">round</span>(<span class="bu">float</span>(cosine_similarity([a], [b])[<span class="dv">0</span>, <span class="dv">0</span>]), <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>scikit-learn matrix: (360, 118)
+Max absolute TF-IDF difference: 2.220446049250313e-16
+Scratch cosine: 0.81624
+sklearn cosine: 0.81624</code></pre>
+</div>
+</div>
+<p><a id="section-11"></a></p>
+</section>
+<section id="build-a-reader-profile-from-article-vectors" class="level2">
+<h2 class="anchored" data-anchor-id="build-a-reader-profile-from-article-vectors">11. Build a reader profile from article vectors</h2>
+<p>How do we represent a reader? Use the articles they have already read.</p>
+<p>If the reader’s history article vectors are <code>A=[1,0]</code> and <code>B=[0.8,0.6]</code>, their average vector is:</p>
+<p><span class="math display">\[u = \frac{A+B}{2} = [0.9,0.3]\]</span></p>
+<p>Then normalize <code>u</code> to unit length. Score each unread article by its cosine similarity to <code>u</code>.</p>
+<p>This is a <strong>simple content-based recommendation strategy</strong>. The reader ID is used only to look up reading history, not as an input to a model.</p>
+<div id="bf3ebfbd" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:14.001003Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:14.000908Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:14.007306Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:14.006696Z&quot;}}" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> normalize_rows(X):</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""L2-normalize each row of a matrix."""</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    lengths <span class="op">=</span> np.sqrt(np.<span class="bu">sum</span>(X<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    lengths[lengths <span class="op">==</span> <span class="dv">0</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X <span class="op">/</span> lengths</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_reader_profiles(article_vectors, user_id_list):</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Average each reader's history-article vectors."""</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    profiles <span class="op">=</span> []</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> user_id <span class="kw">in</span> user_id_list:</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>        read_ids <span class="op">=</span> history.loc[</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>            history[<span class="st">'user_id'</span>] <span class="op">==</span> user_id, <span class="st">'article_id'</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>        ].to_numpy()</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Average these article vectors into one reader vector.</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>        profile <span class="op">=</span> article_vectors[read_ids].mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>        profiles.append(profile)</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> normalize_rows(np.array(profiles))</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> recommend(article_vectors, user_id_list, k<span class="op">=</span><span class="dv">5</span>):</span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Rank the unread articles for each reader."""</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    article_vectors <span class="op">=</span> normalize_rows(article_vectors)</span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    user_profiles <span class="op">=</span> make_reader_profiles(article_vectors, user_id_list)</span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>    all_scores <span class="op">=</span> user_profiles <span class="op">@</span> article_vectors.T  <span class="co"># Cosine for unit vectors.</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> {}</span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> row, user_id <span class="kw">in</span> <span class="bu">enumerate</span>(user_id_list):</span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>        scores <span class="op">=</span> all_scores[row].copy()</span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Never recommend an article the reader already read.</span></span>
+<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a>        read_ids <span class="op">=</span> history.loc[</span>
+<span id="cb19-35"><a href="#cb19-35" aria-hidden="true" tabindex="-1"></a>            history[<span class="st">'user_id'</span>] <span class="op">==</span> user_id, <span class="st">'article_id'</span></span>
+<span id="cb19-36"><a href="#cb19-36" aria-hidden="true" tabindex="-1"></a>        ].to_numpy()</span>
+<span id="cb19-37"><a href="#cb19-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> article_id <span class="kw">in</span> read_ids:</span>
+<span id="cb19-38"><a href="#cb19-38" aria-hidden="true" tabindex="-1"></a>            scores[article_id] <span class="op">=</span> <span class="op">-</span>np.inf</span>
+<span id="cb19-39"><a href="#cb19-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-40"><a href="#cb19-40" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Higher score means the article is closer to reader interests.</span></span>
+<span id="cb19-41"><a href="#cb19-41" aria-hidden="true" tabindex="-1"></a>        ranked_ids <span class="op">=</span> np.argsort(<span class="op">-</span>scores)[:k]</span>
+<span id="cb19-42"><a href="#cb19-42" aria-hidden="true" tabindex="-1"></a>        output[<span class="bu">int</span>(user_id)] <span class="op">=</span> ranked_ids.tolist()</span>
+<span id="cb19-43"><a href="#cb19-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> output</span>
+<span id="cb19-44"><a href="#cb19-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-45"><a href="#cb19-45" aria-hidden="true" tabindex="-1"></a>example_user <span class="op">=</span> <span class="bu">int</span>(val_user_ids[<span class="dv">0</span>])</span>
+<span id="cb19-46"><a href="#cb19-46" aria-hidden="true" tabindex="-1"></a>example_recs <span class="op">=</span> recommend(article_numpy, [example_user], k<span class="op">=</span><span class="dv">5</span>)[example_user]</span>
+<span id="cb19-47"><a href="#cb19-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Example reader:'</span>, example_user)</span>
+<span id="cb19-48"><a href="#cb19-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(articles.loc[example_recs, [<span class="st">'article_id'</span>, <span class="st">'subtopic'</span>, <span class="st">'title'</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Example reader: 35
+ article_id  subtopic                                   title
+        241 Mountains New report explores summit and mountain
+        251 Mountains   New report explores valley and summit
+        248 Mountains   New report explores valley and summit
+        249 Mountains New report explores trails and mountain
+        252 Mountains   New report explores hiking and summit</code></pre>
+</div>
+</div>
+<p><a id="section-12"></a></p>
+</section>
+<section id="recall5-and-ndcg5-with-actual-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="recall5-and-ndcg5-with-actual-numbers">12. Recall@5 and NDCG@5, with actual numbers</h2>
+<p><strong>Recall@5</strong> measures whether we retrieved the reader’s relevant articles. If a reader has 3 relevant held-out stories and the top 5 recommendations include 2 of them:</p>
+<p><span class="math display">\[\operatorname{Recall@5}=2/3=0.667\]</span></p>
+<p><strong>NDCG@5</strong> also rewards putting relevant stories near the top. For binary relevance:</p>
+<p><span class="math display">\[DCG@5=\sum_{r=1}^{5}\frac{rel_r}{\log_2(r+1)},\qquad NDCG@5=\frac{DCG@5}{IDCG@5}\]</span></p>
+<p>Example recommended labels: <code>[1, 0, 0, 1, 0]</code>. Then:</p>
+<ul>
+<li><code>DCG@5 = 1/log2(2) + 1/log2(5) ≈ 1.431</code>.</li>
+<li>There are 3 relevant items, so ideal positions are 1, 2, 3; <code>IDCG@5 ≈ 2.131</code>.</li>
+<li><code>NDCG@5 ≈ 1.431 / 2.131 ≈ 0.671</code>.</li>
+</ul>
+<p><strong>Important:</strong> We know which articles are relevant in this simulator. In real logs, an unclicked item is not automatically irrelevant; the user may never have seen it.</p>
+<div id="13eeb2ad" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:14.008339Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:14.008243Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:14.013349Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:14.012340Z&quot;}}" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> recall_ndcg_at_k(recommendations, user_id_list, k<span class="op">=</span><span class="dv">5</span>):</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Calculate average Recall@K and NDCG@K across users."""</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    recalls, ndcgs <span class="op">=</span> [], []</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> user_id <span class="kw">in</span> user_id_list:</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        relevant <span class="op">=</span> <span class="bu">set</span>(heldout.loc[</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>            heldout[<span class="st">'user_id'</span>] <span class="op">==</span> user_id, <span class="st">'article_id'</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        ].tolist())</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>        ranked <span class="op">=</span> recommendations[<span class="bu">int</span>(user_id)][:k]</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Recall: fraction of known relevant items retrieved.</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        hits <span class="op">=</span> <span class="bu">sum</span>(article_id <span class="kw">in</span> relevant <span class="cf">for</span> article_id <span class="kw">in</span> ranked)</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>        recalls.append(hits <span class="op">/</span> <span class="bu">len</span>(relevant))</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>        <span class="co"># DCG: more credit for relevant news in early positions.</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>        dcg <span class="op">=</span> <span class="bu">sum</span>(</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>            (<span class="fl">1.0</span> <span class="cf">if</span> article_id <span class="kw">in</span> relevant <span class="cf">else</span> <span class="fl">0.0</span>) <span class="op">/</span> np.log2(rank <span class="op">+</span> <span class="dv">2</span>)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> rank, article_id <span class="kw">in</span> <span class="bu">enumerate</span>(ranked)</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Ideal DCG: relevant items at the very top.</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>        ideal_hits <span class="op">=</span> <span class="bu">min</span>(<span class="bu">len</span>(relevant), k)</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>        idcg <span class="op">=</span> <span class="bu">sum</span>(<span class="fl">1.0</span> <span class="op">/</span> np.log2(rank <span class="op">+</span> <span class="dv">2</span>) <span class="cf">for</span> rank <span class="kw">in</span> <span class="bu">range</span>(ideal_hits))</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>        ndcgs.append(dcg <span class="op">/</span> idcg <span class="cf">if</span> idcg <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="fl">0.0</span>)</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">'Recall@5'</span>: <span class="bu">float</span>(np.mean(recalls)),</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>            <span class="st">'NDCG@5'</span>: <span class="bu">float</span>(np.mean(ndcgs))}</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify the small example in Markdown.</span></span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>demo_relevant <span class="op">=</span> {<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">8</span>}</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>demo_recommendations <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">3</span>, <span class="dv">2</span>]</span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>demo_recall <span class="op">=</span> <span class="bu">sum</span>(x <span class="kw">in</span> demo_relevant <span class="cf">for</span> x <span class="kw">in</span> demo_recommendations) <span class="op">/</span> <span class="dv">3</span></span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a>demo_dcg <span class="op">=</span> <span class="bu">sum</span>((x <span class="kw">in</span> demo_relevant) <span class="op">/</span> np.log2(i <span class="op">+</span> <span class="dv">2</span>)</span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>               <span class="cf">for</span> i, x <span class="kw">in</span> <span class="bu">enumerate</span>(demo_recommendations))</span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>demo_idcg <span class="op">=</span> <span class="bu">sum</span>(<span class="dv">1</span><span class="op">/</span>np.log2(i <span class="op">+</span> <span class="dv">2</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>))</span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Example Recall@5:'</span>, <span class="bu">round</span>(demo_recall, <span class="dv">3</span>))</span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Example NDCG@5:'</span>, <span class="bu">round</span>(demo_dcg<span class="op">/</span>demo_idcg, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Example Recall@5: 0.667
+Example NDCG@5: 0.671</code></pre>
+</div>
+</div>
+<p><a id="section-13"></a></p>
+</section>
+<section id="baseline-and-tf-idf-validation-results" class="level2">
+<h2 class="anchored" data-anchor-id="baseline-and-tf-idf-validation-results">13. Baseline and TF-IDF validation results</h2>
+<p>Always compare a new model with a simple baseline. Here the baseline recommends the most commonly read news in <strong>training users’ histories</strong>, ignoring personal interests.</p>
+<p>The scratch TF-IDF and scikit-learn unigram TF-IDF should match exactly. We also try scikit-learn with <strong>unigrams + bigrams</strong> (one-word and two-word phrases) to see whether short phrases help.</p>
+<div id="efcd79a6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:14.014309Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:14.014211Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:14.062733Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:14.062407Z&quot;}}" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Popularity is computed only from TRAINING readers' histories.</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>train_history <span class="op">=</span> history[history[<span class="st">'user_id'</span>].isin(train_user_ids)]</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>popularity <span class="op">=</span> np.bincount(train_history[<span class="st">'article_id'</span>], minlength<span class="op">=</span><span class="bu">len</span>(articles))</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> popularity_recommend(user_id_list, k<span class="op">=</span><span class="dv">5</span>):</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> {}</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> user_id <span class="kw">in</span> user_id_list:</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>        scores <span class="op">=</span> popularity.astype(<span class="bu">float</span>).copy()</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>        read_ids <span class="op">=</span> history.loc[</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>            history[<span class="st">'user_id'</span>] <span class="op">==</span> user_id, <span class="st">'article_id'</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>        ].to_numpy()</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> article_id <span class="kw">in</span> read_ids:</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>            scores[article_id] <span class="op">=</span> <span class="op">-</span>np.inf</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>        result[<span class="bu">int</span>(user_id)] <span class="op">=</span> np.argsort(<span class="op">-</span>scores)[:k].tolist()</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a><span class="co"># A second scikit-learn text representation includes bigrams.</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>bigram_vectorizer <span class="op">=</span> TfidfVectorizer(</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>    lowercase<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>    token_pattern<span class="op">=</span><span class="vs">r'</span><span class="fu">(?u)</span><span class="dv">\b</span><span class="pp">[a-z]</span><span class="op">+</span><span class="dv">\b</span><span class="vs">'</span>,</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>    ngram_range<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>article_bigram <span class="op">=</span> bigram_vectorizer.fit_transform(</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    articles[<span class="st">'text'</span>].tolist()</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>).toarray()</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>val_recommendations <span class="op">=</span> {</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Popularity'</span>: popularity_recommend(val_user_ids),</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">'NumPy TF-IDF'</span>: recommend(article_numpy, val_user_ids),</span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">'sklearn TF-IDF'</span>: recommend(article_sklearn, val_user_ids),</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">'sklearn TF-IDF + bigrams'</span>: recommend(article_bigram, val_user_ids),</span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>val_rows <span class="op">=</span> []</span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> method, recs <span class="kw">in</span> val_recommendations.items():</span>
+<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a>    val_rows.append({<span class="st">'Model'</span>: method, <span class="op">**</span>recall_ndcg_at_k(recs, val_user_ids)})</span>
+<span id="cb23-37"><a href="#cb23-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(val_rows).<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   Model  Recall@5  NDCG@5
+              Popularity    0.0278  0.0147
+            NumPy TF-IDF    0.3056  0.2036
+          sklearn TF-IDF    0.3056  0.2036
+sklearn TF-IDF + bigrams    0.2778  0.2122</code></pre>
+</div>
+</div>
+<p><a id="section-14"></a></p>
+</section>
+<section id="why-try-a-transformer" class="level2">
+<h2 class="anchored" data-anchor-id="why-try-a-transformer">14. Why try a Transformer?</h2>
+<p>TF-IDF is based on <strong>exact words</strong>. A Transformer can learn <strong>contextual</strong> representations: how one word relates to others in the same article.</p>
+<p>For example, <code>robot sensor</code> and <code>factory automation</code> have no shared keywords but describe related concepts. A pretrained language model might already understand the relationship; <strong>our small randomly initialized Transformer does not</strong>. It needs training examples.</p>
+<p>We will train a tiny Encoder to classify each article into one of the <strong>18 synthetic subtopics</strong>. The encoder’s learned article representations will then replace TF-IDF vectors in the <em>same user-profile and cosine-similarity recommender</em>.</p>
+<p><strong>Comparison caveat:</strong> The Transformer uses extra subtopic-label supervision, whereas TF-IDF does not. Its recommendation performance is therefore not a controlled algorithm-only comparison. It illustrates how learned representations can be used for content-based recommendation.</p>
+<p><a id="section-15"></a></p>
+</section>
+<section id="self-attention-with-a-two-token-numeric-example" class="level2">
+<h2 class="anchored" data-anchor-id="self-attention-with-a-two-token-numeric-example">15. Self-attention with a two-token numeric example</h2>
+<p>Before using a neural network package, calculate one attention operation with NumPy.</p>
+<p>Let <strong>X be the token-embedding matrix</strong>, not the text and not token IDs. Each row represents a token with two numeric features:</p>
+<p><span class="math display">\[X=\begin{bmatrix}1&amp;0\\0&amp;1\end{bmatrix}\]</span></p>
+<p>To make the example easy, choose identity projection weights, so <code>Q = K = V = X</code>. Then:</p>
+<p><span class="math display">\[Scores=\frac{QK^T}{\sqrt{2}}=\begin{bmatrix}0.707&amp;0\\0&amp;0.707\end{bmatrix}\]</span></p>
+<p>Take softmax <strong>across each row</strong> to get attention weights, approximately <code>[0.670, 0.330]</code> for the first token. Finally calculate <code>Attention Output = Weights @ V</code>.</p>
+<p>Our actual model will learn the Q/K/V matrices; it will not fix them to identity.</p>
+<div id="be42678f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:14.071009Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:14.070895Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:14.075615Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:14.075037Z&quot;}}" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> numpy_softmax(x, axis<span class="op">=-</span><span class="dv">1</span>):</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Subtract the maximum to avoid overflow in exp().</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    shifted <span class="op">=</span> x <span class="op">-</span> np.<span class="bu">max</span>(x, axis<span class="op">=</span>axis, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    exp_x <span class="op">=</span> np.exp(shifted)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> exp_x <span class="op">/</span> exp_x.<span class="bu">sum</span>(axis<span class="op">=</span>axis, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>X_example <span class="op">=</span> np.array([[<span class="fl">1.</span>, <span class="fl">0.</span>], [<span class="fl">0.</span>, <span class="fl">1.</span>]])</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>Q, K, V <span class="op">=</span> X_example, X_example, X_example</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>scores_example <span class="op">=</span> Q <span class="op">@</span> K.T <span class="op">/</span> np.sqrt(<span class="dv">2</span>)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>weights_example <span class="op">=</span> numpy_softmax(scores_example, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>output_example <span class="op">=</span> weights_example <span class="op">@</span> V</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'X (token embeddings):</span><span class="ch">\n</span><span class="st">'</span>, X_example)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Scores:</span><span class="ch">\n</span><span class="st">'</span>, np.<span class="bu">round</span>(scores_example, <span class="dv">3</span>))</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Weights:</span><span class="ch">\n</span><span class="st">'</span>, np.<span class="bu">round</span>(weights_example, <span class="dv">3</span>))</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Contextual token vectors:</span><span class="ch">\n</span><span class="st">'</span>, np.<span class="bu">round</span>(output_example, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>X (token embeddings):
+ [[1. 0.]
+ [0. 1.]]
+Scores:
+ [[0.707 0.   ]
+ [0.    0.707]]
+Weights:
+ [[0.67 0.33]
+ [0.33 0.67]]
+Contextual token vectors:
+ [[0.67 0.33]
+ [0.33 0.67]]</code></pre>
+</div>
+</div>
+<p><a id="section-16"></a></p>
+</section>
+<section id="token-ids-and-padding-for-the-transformer" class="level2">
+<h2 class="anchored" data-anchor-id="token-ids-and-padding-for-the-transformer">16. Token IDs and padding for the Transformer</h2>
+<p>A Transformer takes token IDs rather than raw strings. We will:</p>
+<ol type="1">
+<li>Build a vocabulary from the news training corpus.</li>
+<li>Convert each token to its ID (<code>vocab.get(token, UNK_ID)</code> returns <code>UNK_ID</code> for unknown words).</li>
+<li>Truncate long articles to <code>MAX_LEN</code> tokens, or pad short articles with <code>PAD_ID=0</code>.</li>
+</ol>
+<p>Example: vocabulary <code>{'&lt;PAD&gt;':0, '&lt;UNK&gt;':1, 'robot':2, 'news':3}</code> and text <code>robot news</code> becomes <code>[2,3,0,0]</code> if <code>MAX_LEN=4</code>.</p>
+<p>Padding IDs are <strong>not real words</strong>. The attention mask and final average pooling must ignore them.</p>
+<div id="954eb726" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:14.076793Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:14.076701Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:14.083741Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:14.083059Z&quot;}}" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>MAX_LEN <span class="op">=</span> <span class="dv">28</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>PAD_ID <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>UNK_ID <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Build the vocabulary from article text for this small example.</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>all_words <span class="op">=</span> <span class="bu">sorted</span>({w <span class="cf">for</span> text <span class="kw">in</span> articles[<span class="st">'text'</span>] <span class="cf">for</span> w <span class="kw">in</span> tokenize(text)})</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>vocab <span class="op">=</span> {<span class="st">'&lt;PAD&gt;'</span>: PAD_ID, <span class="st">'&lt;UNK&gt;'</span>: UNK_ID}</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> word <span class="kw">in</span> all_words:</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    vocab[word] <span class="op">=</span> <span class="bu">len</span>(vocab)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> encode_text(text):</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Convert an article into a fixed-length list of token IDs."""</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>    ids <span class="op">=</span> [vocab.get(word, UNK_ID) <span class="cf">for</span> word <span class="kw">in</span> tokenize(text)]</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>    ids <span class="op">=</span> ids[:MAX_LEN]                    <span class="co"># Truncate long articles.</span></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>    ids <span class="op">+=</span> [PAD_ID] <span class="op">*</span> (MAX_LEN <span class="op">-</span> <span class="bu">len</span>(ids))  <span class="co"># Pad short articles.</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ids</span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>all_token_ids <span class="op">=</span> np.array(</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>    [encode_text(text) <span class="cf">for</span> text <span class="kw">in</span> articles[<span class="st">'text'</span>]], dtype<span class="op">=</span>np.int64</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Vocabulary size:'</span>, <span class="bu">len</span>(vocab))</span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'First article tokens:'</span>, tokenize(articles.loc[<span class="dv">0</span>, <span class="st">'text'</span>])[:<span class="dv">10</span>])</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'First 12 token IDs:'</span>, all_token_ids[<span class="dv">0</span>, :<span class="dv">12</span>].tolist())</span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Array shape: (articles, sequence length) ='</span>, all_token_ids.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Vocabulary size: 120
+First article tokens: ['new', 'report', 'explores', 'algorithm', 'and', 'neural', 'experts', 'discuss', 'algorithm', 'with']
+First 12 token IDs: [73, 87, 38, 5, 6, 72, 36, 30, 5, 118, 53, 109]
+Array shape: (articles, sequence length) = (360, 28)</code></pre>
+</div>
+</div>
+<p><a id="section-17"></a></p>
+</section>
+<section id="build-one-tiny-transformer-encoder" class="level2">
+<h2 class="anchored" data-anchor-id="build-one-tiny-transformer-encoder">17. Build one tiny Transformer Encoder</h2>
+<p>Our network uses <strong>one Encoder block</strong> with two attention heads. We implement attention directly rather than call the ready-made <code>nn.TransformerEncoder</code>.</p>
+<p>For a batch of B articles, length T and hidden size D:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Shape</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ids</code></td>
+<td><code>(B, T)</code></td>
+<td>Token IDs</td>
+</tr>
+<tr class="even">
+<td><code>X</code></td>
+<td><code>(B, T, D)</code></td>
+<td>Token + position embeddings</td>
+</tr>
+<tr class="odd">
+<td><code>Q</code>, <code>K</code>, <code>V</code></td>
+<td><code>(B, 2, T, D/2)</code></td>
+<td>Two attention heads</td>
+</tr>
+<tr class="even">
+<td><code>weights</code></td>
+<td><code>(B, 2, T, T)</code></td>
+<td>Attention weight per head</td>
+</tr>
+<tr class="odd">
+<td><code>pooled</code></td>
+<td><code>(B, D)</code></td>
+<td>Average vector for each article</td>
+</tr>
+<tr class="even">
+<td><code>logits</code></td>
+<td><code>(B, 18)</code></td>
+<td>Subtopic-classification scores</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence: <strong>Embedding → Self-Attention → Residual + LayerNorm → Feed Forward → Residual + LayerNorm → Mean Pool → Classifier</strong>.</p>
+<p>PyTorch will calculate gradients, but we write the core forward operations explicitly. The classification head is a training tool. To recommend articles, we use the learned <code>pooled</code> vector rather than user IDs.</p>
+<div id="14a00d76" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:14.084598Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:14.084508Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:14.162771Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:14.162166Z&quot;}}" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> TinyNewsTransformer(nn.Module):</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, vocab_size, n_topics, d_model<span class="op">=</span><span class="dv">24</span>, n_heads<span class="op">=</span><span class="dv">2</span>):</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> d_model <span class="op">%</span> n_heads <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.d_model <span class="op">=</span> d_model</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.n_heads <span class="op">=</span> n_heads</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.head_dim <span class="op">=</span> d_model <span class="op">//</span> n_heads</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.word_embedding <span class="op">=</span> nn.Embedding(vocab_size, d_model, padding_idx<span class="op">=</span>PAD_ID)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.position_embedding <span class="op">=</span> nn.Embedding(MAX_LEN, d_model)</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Learned projections for Queries, Keys and Values.</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.to_q <span class="op">=</span> nn.Linear(d_model, d_model)</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.to_k <span class="op">=</span> nn.Linear(d_model, d_model)</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.to_v <span class="op">=</span> nn.Linear(d_model, d_model)</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.combine_heads <span class="op">=</span> nn.Linear(d_model, d_model)</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.norm1 <span class="op">=</span> nn.LayerNorm(d_model)</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.feed_forward <span class="op">=</span> nn.Sequential(</span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>            nn.Linear(d_model, <span class="dv">48</span>),</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>            nn.ReLU(),</span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>            nn.Linear(<span class="dv">48</span>, d_model),</span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.norm2 <span class="op">=</span> nn.LayerNorm(d_model)</span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.classifier <span class="op">=</span> nn.Linear(d_model, n_topics)</span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, ids):</span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a>        B, T <span class="op">=</span> ids.shape</span>
+<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a>        positions <span class="op">=</span> torch.arange(T, device<span class="op">=</span>ids.device)</span>
+<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-31"><a href="#cb29-31" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 1. Token + position embeddings, one vector per token.</span></span>
+<span id="cb29-32"><a href="#cb29-32" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> <span class="va">self</span>.word_embedding(ids) <span class="op">+</span> <span class="va">self</span>.position_embedding(positions)</span>
+<span id="cb29-33"><a href="#cb29-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-34"><a href="#cb29-34" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 2. Linear Q/K/V projections and split into two heads.</span></span>
+<span id="cb29-35"><a href="#cb29-35" aria-hidden="true" tabindex="-1"></a>        <span class="kw">def</span> split_heads(tensor):</span>
+<span id="cb29-36"><a href="#cb29-36" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> tensor.reshape(B, T, <span class="va">self</span>.n_heads, <span class="va">self</span>.head_dim).transpose(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb29-37"><a href="#cb29-37" aria-hidden="true" tabindex="-1"></a>        Q <span class="op">=</span> split_heads(<span class="va">self</span>.to_q(X))</span>
+<span id="cb29-38"><a href="#cb29-38" aria-hidden="true" tabindex="-1"></a>        K <span class="op">=</span> split_heads(<span class="va">self</span>.to_k(X))</span>
+<span id="cb29-39"><a href="#cb29-39" aria-hidden="true" tabindex="-1"></a>        V <span class="op">=</span> split_heads(<span class="va">self</span>.to_v(X))</span>
+<span id="cb29-40"><a href="#cb29-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-41"><a href="#cb29-41" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 3. Attention = softmax(QK^T / sqrt(head_dim)) V.</span></span>
+<span id="cb29-42"><a href="#cb29-42" aria-hidden="true" tabindex="-1"></a>        scores <span class="op">=</span> (Q <span class="op">@</span> K.transpose(<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>)) <span class="op">/</span> math.sqrt(<span class="va">self</span>.head_dim)</span>
+<span id="cb29-43"><a href="#cb29-43" aria-hidden="true" tabindex="-1"></a>        valid_tokens <span class="op">=</span> (ids <span class="op">!=</span> PAD_ID)</span>
+<span id="cb29-44"><a href="#cb29-44" aria-hidden="true" tabindex="-1"></a>        scores <span class="op">=</span> scores.masked_fill(<span class="op">~</span>valid_tokens[:, <span class="va">None</span>, <span class="va">None</span>, :], <span class="op">-</span><span class="fl">1e9</span>)</span>
+<span id="cb29-45"><a href="#cb29-45" aria-hidden="true" tabindex="-1"></a>        weights <span class="op">=</span> torch.softmax(scores, dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb29-46"><a href="#cb29-46" aria-hidden="true" tabindex="-1"></a>        context <span class="op">=</span> weights <span class="op">@</span> V</span>
+<span id="cb29-47"><a href="#cb29-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-48"><a href="#cb29-48" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 4. Merge heads back to shape (B, T, D).</span></span>
+<span id="cb29-49"><a href="#cb29-49" aria-hidden="true" tabindex="-1"></a>        context <span class="op">=</span> context.transpose(<span class="dv">1</span>, <span class="dv">2</span>).reshape(B, T, <span class="va">self</span>.d_model)</span>
+<span id="cb29-50"><a href="#cb29-50" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> <span class="va">self</span>.norm1(X <span class="op">+</span> <span class="va">self</span>.combine_heads(context))</span>
+<span id="cb29-51"><a href="#cb29-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-52"><a href="#cb29-52" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 5. Feed-forward network and second residual connection.</span></span>
+<span id="cb29-53"><a href="#cb29-53" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> <span class="va">self</span>.norm2(X <span class="op">+</span> <span class="va">self</span>.feed_forward(X))</span>
+<span id="cb29-54"><a href="#cb29-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-55"><a href="#cb29-55" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 6. Mean pool across REAL tokens only (ignore PAD).</span></span>
+<span id="cb29-56"><a href="#cb29-56" aria-hidden="true" tabindex="-1"></a>        mask <span class="op">=</span> valid_tokens.unsqueeze(<span class="op">-</span><span class="dv">1</span>).<span class="bu">float</span>()</span>
+<span id="cb29-57"><a href="#cb29-57" aria-hidden="true" tabindex="-1"></a>        pooled <span class="op">=</span> (X <span class="op">*</span> mask).<span class="bu">sum</span>(dim<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> mask.<span class="bu">sum</span>(dim<span class="op">=</span><span class="dv">1</span>).clamp(<span class="bu">min</span><span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb29-58"><a href="#cb29-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-59"><a href="#cb29-59" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 7. Classify the article into a known synthetic subtopic.</span></span>
+<span id="cb29-60"><a href="#cb29-60" aria-hidden="true" tabindex="-1"></a>        logits <span class="op">=</span> <span class="va">self</span>.classifier(pooled)</span>
+<span id="cb29-61"><a href="#cb29-61" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> logits, pooled</span>
+<span id="cb29-62"><a href="#cb29-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-63"><a href="#cb29-63" aria-hidden="true" tabindex="-1"></a>subtopic_names <span class="op">=</span> <span class="bu">sorted</span>(articles[<span class="st">'subtopic'</span>].unique())</span>
+<span id="cb29-64"><a href="#cb29-64" aria-hidden="true" tabindex="-1"></a>subtopic_to_id <span class="op">=</span> {name: i <span class="cf">for</span> i, name <span class="kw">in</span> <span class="bu">enumerate</span>(subtopic_names)}</span>
+<span id="cb29-65"><a href="#cb29-65" aria-hidden="true" tabindex="-1"></a>article_labels <span class="op">=</span> np.array([subtopic_to_id[x] <span class="cf">for</span> x <span class="kw">in</span> articles[<span class="st">'subtopic'</span>]])</span>
+<span id="cb29-66"><a href="#cb29-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-67"><a href="#cb29-67" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> TinyNewsTransformer(<span class="bu">len</span>(vocab), <span class="bu">len</span>(subtopic_names))</span>
+<span id="cb29-68"><a href="#cb29-68" aria-hidden="true" tabindex="-1"></a>example_ids <span class="op">=</span> torch.tensor(all_token_ids[:<span class="dv">2</span>], dtype<span class="op">=</span>torch.<span class="bu">long</span>)</span>
+<span id="cb29-69"><a href="#cb29-69" aria-hidden="true" tabindex="-1"></a>example_logits, example_vectors <span class="op">=</span> model(example_ids)</span>
+<span id="cb29-70"><a href="#cb29-70" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Input IDs shape:'</span>, <span class="bu">tuple</span>(example_ids.shape))</span>
+<span id="cb29-71"><a href="#cb29-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Article vector shape:'</span>, <span class="bu">tuple</span>(example_vectors.shape))</span>
+<span id="cb29-72"><a href="#cb29-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Classification logits shape:'</span>, <span class="bu">tuple</span>(example_logits.shape))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Input IDs shape: (2, 28)
+Article vector shape: (2, 24)
+Classification logits shape: (2, 18)</code></pre>
+</div>
+</div>
+<p><a id="section-18"></a></p>
+</section>
+<section id="train-the-transformer-on-article-subtopics" class="level2">
+<h2 class="anchored" data-anchor-id="train-the-transformer-on-article-subtopics">18. Train the Transformer on article subtopics</h2>
+<p>The Transformer starts with <strong>random weights</strong>. Random embeddings do not know that <code>robot</code> and <code>automation</code> are related.</p>
+<p>We train it to predict one of 18 known subtopics from article text. This is a <strong>supervised auxiliary task</strong>, not a user-click model. It learns article features without looking at a reader’s held-out clicks.</p>
+<p>We split articles by ID into 75% classification training and 25% classification validation. Then, for each epoch:</p>
+<ol type="1">
+<li><code>logits = model(ids)</code>: Forward pass.</li>
+<li><code>loss = CrossEntropyLoss(logits, correct_subtopic)</code>: How wrong was the prediction?</li>
+<li><code>optimizer.zero_grad()</code>: Clear old gradients.</li>
+<li><code>loss.backward()</code>: Calculate gradients automatically.</li>
+<li><code>optimizer.step()</code>: Update model weights.</li>
+</ol>
+<p>We keep the weights with the lowest <strong>article validation loss</strong>, not the best user recommendation scores.</p>
+<div id="22bf493b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:14.163969Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:14.163866Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:15.776958Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:15.776091Z&quot;}}" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>article_train_idx, article_val_idx <span class="op">=</span> train_test_split(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    np.arange(<span class="bu">len</span>(articles)),</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    test_size<span class="op">=</span><span class="fl">0.25</span>,</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    random_state<span class="op">=</span>SEED,</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    stratify<span class="op">=</span>article_labels,</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>X_tokens <span class="op">=</span> torch.tensor(all_token_ids, dtype<span class="op">=</span>torch.<span class="bu">long</span>)</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>y_topics <span class="op">=</span> torch.tensor(article_labels, dtype<span class="op">=</span>torch.<span class="bu">long</span>)</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>criterion <span class="op">=</span> nn.CrossEntropyLoss()</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>optimizer <span class="op">=</span> torch.optim.Adam(model.parameters(), lr<span class="op">=</span><span class="fl">0.003</span>)</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>train_loss_history, val_loss_history <span class="op">=</span> [], []</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>best_val_loss <span class="op">=</span> <span class="bu">float</span>(<span class="st">'inf'</span>)</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>best_state <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">25</span>):</span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># TRAIN: allow gradients and update parameters.</span></span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a>    model.train()</span>
+<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a>    order <span class="op">=</span> rng.permutation(article_train_idx)</span>
+<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(order), <span class="dv">48</span>):</span>
+<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a>        batch_ids <span class="op">=</span> order[start:start <span class="op">+</span> <span class="dv">48</span>]</span>
+<span id="cb31-24"><a href="#cb31-24" aria-hidden="true" tabindex="-1"></a>        logits, _ <span class="op">=</span> model(X_tokens[batch_ids])</span>
+<span id="cb31-25"><a href="#cb31-25" aria-hidden="true" tabindex="-1"></a>        loss <span class="op">=</span> criterion(logits, y_topics[batch_ids])</span>
+<span id="cb31-26"><a href="#cb31-26" aria-hidden="true" tabindex="-1"></a>        optimizer.zero_grad()</span>
+<span id="cb31-27"><a href="#cb31-27" aria-hidden="true" tabindex="-1"></a>        loss.backward()</span>
+<span id="cb31-28"><a href="#cb31-28" aria-hidden="true" tabindex="-1"></a>        optimizer.step()</span>
+<span id="cb31-29"><a href="#cb31-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-30"><a href="#cb31-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># EVALUATE: do not update parameters on validation articles.</span></span>
+<span id="cb31-31"><a href="#cb31-31" aria-hidden="true" tabindex="-1"></a>    model.<span class="bu">eval</span>()</span>
+<span id="cb31-32"><a href="#cb31-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb31-33"><a href="#cb31-33" aria-hidden="true" tabindex="-1"></a>        train_logits, _ <span class="op">=</span> model(X_tokens[article_train_idx])</span>
+<span id="cb31-34"><a href="#cb31-34" aria-hidden="true" tabindex="-1"></a>        val_logits, _ <span class="op">=</span> model(X_tokens[article_val_idx])</span>
+<span id="cb31-35"><a href="#cb31-35" aria-hidden="true" tabindex="-1"></a>        train_loss <span class="op">=</span> criterion(train_logits, y_topics[article_train_idx]).item()</span>
+<span id="cb31-36"><a href="#cb31-36" aria-hidden="true" tabindex="-1"></a>        val_loss <span class="op">=</span> criterion(val_logits, y_topics[article_val_idx]).item()</span>
+<span id="cb31-37"><a href="#cb31-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-38"><a href="#cb31-38" aria-hidden="true" tabindex="-1"></a>    train_loss_history.append(train_loss)</span>
+<span id="cb31-39"><a href="#cb31-39" aria-hidden="true" tabindex="-1"></a>    val_loss_history.append(val_loss)</span>
+<span id="cb31-40"><a href="#cb31-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-41"><a href="#cb31-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> val_loss <span class="op">&lt;</span> best_val_loss:</span>
+<span id="cb31-42"><a href="#cb31-42" aria-hidden="true" tabindex="-1"></a>        best_val_loss <span class="op">=</span> val_loss</span>
+<span id="cb31-43"><a href="#cb31-43" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Save copies of the current parameter values.</span></span>
+<span id="cb31-44"><a href="#cb31-44" aria-hidden="true" tabindex="-1"></a>        best_state <span class="op">=</span> {k: v.detach().clone() <span class="cf">for</span> k, v <span class="kw">in</span> model.state_dict().items()}</span>
+<span id="cb31-45"><a href="#cb31-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-46"><a href="#cb31-46" aria-hidden="true" tabindex="-1"></a>model.load_state_dict(best_state)</span>
+<span id="cb31-47"><a href="#cb31-47" aria-hidden="true" tabindex="-1"></a>model.<span class="bu">eval</span>()</span>
+<span id="cb31-48"><a href="#cb31-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-49"><a href="#cb31-49" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb31-50"><a href="#cb31-50" aria-hidden="true" tabindex="-1"></a>    val_logits, _ <span class="op">=</span> model(X_tokens[article_val_idx])</span>
+<span id="cb31-51"><a href="#cb31-51" aria-hidden="true" tabindex="-1"></a>    topic_accuracy <span class="op">=</span> (val_logits.argmax(dim<span class="op">=</span><span class="dv">1</span>) <span class="op">==</span> y_topics[article_val_idx]).<span class="bu">float</span>().mean().item()</span>
+<span id="cb31-52"><a href="#cb31-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-53"><a href="#cb31-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Best article validation loss:'</span>, <span class="bu">round</span>(best_val_loss, <span class="dv">4</span>))</span>
+<span id="cb31-54"><a href="#cb31-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Article-subtopic classification accuracy:'</span>, <span class="bu">round</span>(topic_accuracy, <span class="dv">4</span>))</span>
+<span id="cb31-55"><a href="#cb31-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-56"><a href="#cb31-56" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
+<span id="cb31-57"><a href="#cb31-57" aria-hidden="true" tabindex="-1"></a>plt.plot(train_loss_history, label<span class="op">=</span><span class="st">'Train loss'</span>)</span>
+<span id="cb31-58"><a href="#cb31-58" aria-hidden="true" tabindex="-1"></a>plt.plot(val_loss_history, label<span class="op">=</span><span class="st">'Article validation loss'</span>)</span>
+<span id="cb31-59"><a href="#cb31-59" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Epoch'</span>)</span>
+<span id="cb31-60"><a href="#cb31-60" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Cross-entropy loss'</span>)</span>
+<span id="cb31-61"><a href="#cb31-61" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Transformer article classification training'</span>)</span>
+<span id="cb31-62"><a href="#cb31-62" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb31-63"><a href="#cb31-63" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb31-64"><a href="#cb31-64" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Best article validation loss: 0.0491
+Article-subtopic classification accuracy: 1.0</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-17-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-19"></a></p>
+</section>
+<section id="use-transformer-article-vectors-for-recommendation" class="level2">
+<h2 class="anchored" data-anchor-id="use-transformer-article-vectors-for-recommendation">19. Use Transformer article vectors for recommendation</h2>
+<p>Training is finished. We now <strong>discard the classification scores</strong> and keep the encoder’s learned <code>pooled</code> representation for each article.</p>
+<p>The recommendation code is <strong>identical</strong> to the TF-IDF version:</p>
+<ol type="1">
+<li>Get article vectors.</li>
+<li>Average previously read articles into one user profile.</li>
+<li>Use cosine similarity.</li>
+<li>Hide already-read articles.</li>
+<li>Return the top 5.</li>
+</ol>
+<p>The difference is only in how each article vector was constructed: <strong>word counts</strong> versus <strong>learned contextual features</strong>.</p>
+<div id="fcae1a07" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:15.778284Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:15.778008Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:15.827834Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:15.827137Z&quot;}}" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract learned article vectors; no gradients needed for inference.</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>model.<span class="bu">eval</span>()</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    _, vectors_torch <span class="op">=</span> model(X_tokens)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    article_transformer <span class="op">=</span> vectors_torch.numpy()</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Transformer article vectors:'</span>, article_transformer.shape)</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>transformer_recs <span class="op">=</span> recommend(article_transformer, val_user_ids, k<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Transformer validation metrics:'</span>,</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>      recall_ndcg_at_k(transformer_recs, val_user_ids))</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>val_recommendations[<span class="st">'Transformer (supervised subtopics)'</span>] <span class="op">=</span> transformer_recs</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>val_rows <span class="op">=</span> []</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, recs <span class="kw">in</span> val_recommendations.items():</span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>    val_rows.append({<span class="st">'Model'</span>: name, <span class="op">**</span>recall_ndcg_at_k(recs, val_user_ids)})</span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>validation_table <span class="op">=</span> pd.DataFrame(val_rows).sort_values(<span class="st">'NDCG@5'</span>, ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(validation_table.<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Transformer article vectors: (360, 24)
+Transformer validation metrics: {'Recall@5': 0.16666666666666666, 'NDCG@5': 0.1010412643868331}
+                             Model  Recall@5  NDCG@5
+          sklearn TF-IDF + bigrams    0.2778  0.2122
+                    sklearn TF-IDF    0.3056  0.2036
+                      NumPy TF-IDF    0.3056  0.2036
+Transformer (supervised subtopics)    0.1667  0.1010
+                        Popularity    0.0278  0.0147</code></pre>
+</div>
+</div>
+<section id="why-can-topic-classification-accuracy-be-high-while-recommendation-quality-is-lower" class="level3">
+<h3 class="anchored" data-anchor-id="why-can-topic-classification-accuracy-be-high-while-recommendation-quality-is-lower">Why can topic-classification accuracy be high while recommendation quality is lower?</h3>
+<p>The Transformer was trained to separate <strong>subtopic classes</strong> using its final classification head. But our recommender compares <strong>pooled article vectors with cosine similarity</strong>. The classification objective does <strong>not</strong> explicitly require two articles in the same class to have the highest cosine similarity or require all good recommendations to appear first.</p>
+<p>Therefore, a high classification accuracy does <strong>not</strong> guarantee high Recall@5 or NDCG@5. Improving the embedding space for recommendation would require a more targeted training objective, such as contrastive or pairwise learning. That is intentionally beyond this beginner project.</p>
+<p>Also note that our evaluation has only <strong>18 validation users and 18 test users</strong>. Changes in the selected model’s metrics across these small groups are expected; do not treat the synthetic numbers as precise estimates of production performance.</p>
+<p><a id="section-20"></a></p>
+</section>
+</section>
+<section id="model-selection-and-the-held-out-test" class="level2">
+<h2 class="anchored" data-anchor-id="model-selection-and-the-held-out-test">20. Model selection and the held-out test</h2>
+<p>We choose the method with the highest <strong>validation NDCG@5</strong>. NDCG rewards putting relevant news early in the list. We report <strong>Recall@5</strong> as the companion coverage metric.</p>
+<p>Only after selecting a method do we measure its <strong>test-user</strong> performance. In this notebook, the evaluation uses the same catalog and history construction, but the test reader IDs have not been used to select a recommender.</p>
+<p><strong>Important limit:</strong> We did not tune the Transformer or TF-IDF extensively. This is a foundational teaching experiment, not a production-quality benchmark.</p>
+<div id="c858ed13" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:15.828975Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:15.828871Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:15.967174Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:15.966699Z&quot;}}" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>all_vectors <span class="op">=</span> {</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'NumPy TF-IDF'</span>: article_numpy,</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'sklearn TF-IDF'</span>: article_sklearn,</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">'sklearn TF-IDF + bigrams'</span>: article_bigram,</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Transformer (supervised subtopics)'</span>: article_transformer,</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>best_method <span class="op">=</span> validation_table.iloc[<span class="dv">0</span>][<span class="st">'Model'</span>]</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Selected by validation NDCG@5:'</span>, best_method)</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Evaluate each model for education. Only the selected model's test</span></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a><span class="co"># result is a valid final selection estimate; do not tune after seeing these.</span></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>test_rows <span class="op">=</span> []</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, vectors <span class="kw">in</span> all_vectors.items():</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>    test_recs <span class="op">=</span> recommend(vectors, test_user_ids, k<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>    test_rows.append({<span class="st">'Model'</span>: name, <span class="op">**</span>recall_ndcg_at_k(test_recs, test_user_ids)})</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>test_rows.append({</span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Model'</span>: <span class="st">'Popularity'</span>,</span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>recall_ndcg_at_k(popularity_recommend(test_user_ids), test_user_ids)</span>
+<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb35-22"><a href="#cb35-22" aria-hidden="true" tabindex="-1"></a>test_table <span class="op">=</span> pd.DataFrame(test_rows)</span>
+<span id="cb35-23"><a href="#cb35-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Test comparison (descriptive only; do not re-select):'</span>)</span>
+<span id="cb35-24"><a href="#cb35-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(test_table.<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb35-25"><a href="#cb35-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Final selected model test metrics:'</span>)</span>
+<span id="cb35-26"><a href="#cb35-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(test_table[test_table[<span class="st">'Model'</span>] <span class="op">==</span> best_method].<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb35-27"><a href="#cb35-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-28"><a href="#cb35-28" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> validation_table.set_index(<span class="st">'Model'</span>)[[<span class="st">'Recall@5'</span>, <span class="st">'NDCG@5'</span>]].plot(</span>
+<span id="cb35-29"><a href="#cb35-29" aria-hidden="true" tabindex="-1"></a>    kind<span class="op">=</span><span class="st">'bar'</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>), rot<span class="op">=</span><span class="dv">20</span></span>
+<span id="cb35-30"><a href="#cb35-30" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb35-31"><a href="#cb35-31" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Validation score (higher is better)'</span>)</span>
+<span id="cb35-32"><a href="#cb35-32" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb35-33"><a href="#cb35-33" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb35-34"><a href="#cb35-34" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Selected by validation NDCG@5: sklearn TF-IDF + bigrams
+
+Test comparison (descriptive only; do not re-select):
+                             Model  Recall@5  NDCG@5
+                      NumPy TF-IDF    0.2222  0.1835
+                    sklearn TF-IDF    0.2222  0.1835
+          sklearn TF-IDF + bigrams    0.1667  0.0989
+Transformer (supervised subtopics)    0.1111  0.0896
+                        Popularity    0.0000  0.0000
+
+Final selected model test metrics:
+                   Model  Recall@5  NDCG@5
+sklearn TF-IDF + bigrams    0.1667  0.0989</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-19-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-21"></a></p>
+</section>
+<section id="inspect-actual-recommendations-for-one-reader" class="level2">
+<h2 class="anchored" data-anchor-id="inspect-actual-recommendations-for-one-reader">21. Inspect actual recommendations for one reader</h2>
+<p>A metric such as NDCG is useful, but we should also <strong>inspect real outputs</strong>. For one test reader, compare their historical subtopics with the top 5 recommended headlines.</p>
+<p>The favorite subtopic shown below is <strong>simulator-only metadata</strong>. We use it to interpret results, but the recommender does not see that label when creating a user profile.</p>
+<div id="42ee430d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:15.968164Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:15.968065Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:15.977656Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:15.976028Z&quot;}}" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> <span class="bu">int</span>(test_user_ids[<span class="dv">0</span>])</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>read_ids <span class="op">=</span> history.loc[history.user_id <span class="op">==</span> u, <span class="st">'article_id'</span>].tolist()</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>relevant_ids <span class="op">=</span> heldout.loc[heldout.user_id <span class="op">==</span> u, <span class="st">'article_id'</span>].tolist()</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>chosen_vectors <span class="op">=</span> all_vectors[best_method]</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>recs <span class="op">=</span> recommend(chosen_vectors, [u], k<span class="op">=</span><span class="dv">5</span>)[u]</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Reader:'</span>, u)</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Simulation favorite:'</span>, users.loc[users.user_id <span class="op">==</span> u, <span class="st">'favorite_subtopic'</span>].iloc[<span class="dv">0</span>])</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Previously read:'</span>)</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(articles.loc[read_ids, [<span class="st">'subtopic'</span>, <span class="st">'title'</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Recommended:'</span>)</span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(articles.loc[recs, [<span class="st">'subtopic'</span>, <span class="st">'title'</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Held-out relevant article IDs:'</span>, relevant_ids)</span>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Recommended relevant IDs:'</span>, <span class="bu">sorted</span>(<span class="bu">set</span>(recs) <span class="op">&amp;</span> <span class="bu">set</span>(relevant_ids)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Reader: 16
+Simulation favorite: Cities
+
+Previously read:
+subtopic                                   title
+  Cities New report explores streets and tourism
+  Cities    New report explores streets and city
+  Cities  New report explores streets and hotels
+  Cities New report explores streets and tourism
+
+Recommended:
+subtopic                                  title
+  Cities New report explores streets and hotels
+  Cities   New report explores streets and city
+  Cities   New report explores city and tourism
+  Cities New report explores tourism and hotels
+  Cities New report explores hotels and tourism
+
+Held-out relevant article IDs: [255, 288]
+Recommended relevant IDs: []</code></pre>
+</div>
+</div>
+<p><a id="section-22"></a></p>
+</section>
+<section id="simple-production-monitoring" class="level2">
+<h2 class="anchored" data-anchor-id="simple-production-monitoring">22. Simple production monitoring</h2>
+<p>New article batches may use words that the model has never seen. For example, entirely new scientific terms may be <strong>out of vocabulary (OOV)</strong>.</p>
+<p>Below we create a small artificial batch and compare its unknown-token rate to the catalog. This monitors text quality, <strong>not</strong> relevance. To calculate future Recall@5 or NDCG@5, we need delayed reader feedback.</p>
+<p>We also check the broad topic distribution: a change in published news categories can change what users see even if the model itself is unchanged.</p>
+<div id="961da515" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:10:15.978651Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:10:15.978553Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:10:15.986106Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:10:15.985617Z&quot;}}" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>new_articles <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'text'</span>: [</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Quantum flux telemetry changes the zorbium market'</span>,</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Neural model research explains inference and machine learning'</span>,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Coastal ocean waves reshape island beaches'</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">'Novel cryptography hypergraph techniques affect security'</span>,</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">'category'</span>: [<span class="st">'Technology'</span>, <span class="st">'Technology'</span>, <span class="st">'Travel'</span>, <span class="st">'Technology'</span>],</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> oov_rate(texts, vocabulary):</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    all_tokens <span class="op">=</span> [word <span class="cf">for</span> text <span class="kw">in</span> texts <span class="cf">for</span> word <span class="kw">in</span> tokenize(text)]</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> all_tokens:</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="fl">0.0</span></span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>    unknown <span class="op">=</span> <span class="bu">sum</span>(word <span class="kw">not</span> <span class="kw">in</span> vocabulary <span class="cf">for</span> word <span class="kw">in</span> all_tokens)</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> unknown <span class="op">/</span> <span class="bu">len</span>(all_tokens)</span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Catalog OOV rate:'</span>, oov_rate(articles[<span class="st">'text'</span>], vocab))</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'New-article OOV rate:'</span>, <span class="bu">round</span>(oov_rate(new_articles[<span class="st">'text'</span>], vocab), <span class="dv">3</span>))</span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Catalog category distribution (%):'</span>)</span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((articles[<span class="st">'category'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>) <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>))</span>
+<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">New batch category distribution (%):'</span>)</span>
+<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((new_articles[<span class="st">'category'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>) <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>))</span>
+<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a><span class="co"># The TF-IDF vectorizer also ignores unseen words on transform().</span></span>
+<span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">New articles TF-IDF shape:'</span>,</span>
+<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>      vectorizer.transform(new_articles[<span class="st">'text'</span>]).shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Catalog OOV rate: 0.0
+New-article OOV rate: 0.519
+
+Catalog category distribution (%):
+category
+Technology       16.7
+Sports           16.7
+Finance          16.7
+Health           16.7
+Travel           16.7
+Entertainment    16.7
+Name: proportion, dtype: float64
+
+New batch category distribution (%):
+category
+Technology    75.0
+Travel        25.0
+Name: proportion, dtype: float64
+
+New articles TF-IDF shape: (4, 118)</code></pre>
+</div>
+</div>
+<p><a id="section-23"></a></p>
+</section>
+<section id="when-should-we-use-each-method" class="level2">
+<h2 class="anchored" data-anchor-id="when-should-we-use-each-method">23. When should we use each method?</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Strengths</th>
+<th>Limitations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NumPy TF-IDF</td>
+<td>All math visible; no ML framework needed</td>
+<td>Slow Python loops; word overlap only</td>
+</tr>
+<tr class="even">
+<td>scikit-learn TF-IDF</td>
+<td>Fast, reliable, easy to deploy</td>
+<td>Does not inherently understand paraphrases</td>
+</tr>
+<tr class="odd">
+<td>Tiny Transformer Encoder</td>
+<td>Learns article representations from examples</td>
+<td>Needs labeled data, training compute, and careful validation</td>
+</tr>
+<tr class="even">
+<td>Pretrained sentence encoder (future project)</td>
+<td>Usually stronger general-purpose semantics</td>
+<td>Additional model/download/deployment cost</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A larger model is not automatically better.</strong> On synthetic news with repetitive vocabulary, a well-tuned TF-IDF recommender can be competitive with a small Transformer trained on only a few examples.</p>
+<p><strong>MLE interview takeaways:</strong></p>
+<ol type="1">
+<li>What makes a recommendation system <em>content-based</em>? Answer: it scores candidates using item attributes and the user’s history of preferred attributes.</li>
+<li>Why average clicked article vectors? Answer: it gives a simple representation of the reader’s past interests.</li>
+<li>Why exclude read articles? Answer: users usually need new content, not the exact same story again.</li>
+<li>Why use NDCG@5 as well as Recall@5? Answer: Recall measures how many relevant articles appear; NDCG also measures their ranking positions.</li>
+<li>What is a cold-start benefit? Answer: new items can be represented from their text without past clicks.</li>
+<li>What limits purely content-based recommenders? Answer: narrow recommendations, limited exploration, sparse user history, and difficulty learning from collaborative behavior.</li>
+</ol>
+<p><a id="section-24"></a></p>
+</section>
+<section id="practice-exercises-and-further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="practice-exercises-and-further-reading">24. Practice exercises and further reading</h2>
+<p><strong>Exercise 1:</strong> Change one article from <code>AI</code> to <code>Tennis</code>. How does its TF-IDF vector change?</p>
+<p><strong>Exercise 2:</strong> Replace averaging with a weighted average, where recent reads receive more weight. What changes in the top 5?</p>
+<p><strong>Exercise 3:</strong> Change <code>k=5</code> to <code>k=10</code>. Calculate Recall@10 and NDCG@10, and explain the difference.</p>
+<p><strong>Exercise 4:</strong> Compare the same Transformer before training and after training. Why are random neural embeddings generally not useful?</p>
+<p><strong>Exercise 5:</strong> Add another synthetic topic with words not present during training. Inspect OOV rates and recommendations.</p>
+<p><strong>References:</strong> - <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html">scikit-learn TfidfVectorizer</a> - <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html">scikit-learn cosine similarity</a> - <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.TransformerEncoderLayer.html">PyTorch TransformerEncoderLayer</a></p>
+<p><strong>Note:</strong> The code uses a small custom Transformer Encoder, not an external pretrained language model. It runs offline with NumPy, scikit-learn, and PyTorch.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

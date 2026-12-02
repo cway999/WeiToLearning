@@ -1,0 +1,130 @@
+[
+  {
+    "number": "01",
+    "slug": "01-housing-classification",
+    "original_file": "Project_01_Housing_Classification_Beginner(2).ipynb",
+    "title": "Predicting House Sales with Machine Learning",
+    "category": "Machine Learning",
+    "notebook_sha256": "d64125dcec06109d1464662d883c8dc841ca4d2f399cba089ff13ced58d86e39"
+  },
+  {
+    "number": "02",
+    "slug": "02-search-and-ranking",
+    "original_file": "Project_02_Search_and_Ranking_From_Scratch_Revised(2).ipynb",
+    "title": "Search & Ranking from Scratch",
+    "category": "Machine Learning",
+    "notebook_sha256": "48e34aab5523b84c059aedcde705ef9462d1c46acdec8a1149c18667faf9d635"
+  },
+  {
+    "number": "03",
+    "slug": "03-kmeans-clustering",
+    "original_file": "Project_03_KMeans_Clustering_Simplified_ScratchKMeans.ipynb",
+    "title": "K-Means Clustering from Scratch",
+    "category": "Machine Learning",
+    "notebook_sha256": "aacca0ad190b5b6b0fe9abd3157331c91eb132c9fb54c7f6c27cc0a41da5a8e8"
+  },
+  {
+    "number": "04",
+    "slug": "04-neural-networks-numpy",
+    "original_file": "Project_04_Deep_Learning_Neural_Networks_NumPy_First_Revised.ipynb",
+    "title": "Deep Learning & Neural Networks from Scratch",
+    "category": "Deep Learning",
+    "notebook_sha256": "1521f10ba2d3816dfea337643bef03920f99e99abc929b72d3182614da510341"
+  },
+  {
+    "number": "05",
+    "slug": "05-pytorch-from-zero",
+    "original_file": "Project_05_PyTorch_From_Zero_Feed_Engagement_Explained_v2.ipynb",
+    "title": "PyTorch from Zero: Feed Engagement",
+    "category": "Deep Learning",
+    "notebook_sha256": "f2b72ee2478005af0d718fffbd44be31609d5779a9cbd194325b706f0127097f"
+  },
+  {
+    "number": "06",
+    "slug": "06-two-tower-retrieval",
+    "original_file": "Project_06_Two_Tower_Neural_Retrieval_Explained_v2(2).ipynb",
+    "title": "Two-Tower Neural Retrieval from Scratch",
+    "category": "Deep Learning",
+    "notebook_sha256": "773ce765555a81e63941c91395bfdd3e8a58c9a8b0a906cffbe039a3fa1f1179"
+  },
+  {
+    "number": "07",
+    "slug": "07-transformer-encoder",
+    "original_file": "Project_07_Transformer_From_Scratch_Beginner_Explained_v2(2).ipynb",
+    "title": "Transformer Encoder from Scratch",
+    "category": "Transformers",
+    "notebook_sha256": "06c5236409ad0f7e79c0a27d2f9aeb439e4bb83dc8be67b2681fea38a937b2b5"
+  },
+  {
+    "number": "08",
+    "slug": "08-transformer-decoder",
+    "original_file": "Project_08_Transformer_Decoder_NumPy_First_PyTorch_Comparison(2).ipynb",
+    "title": "Transformer Decoder: NumPy to PyTorch",
+    "category": "Transformers",
+    "notebook_sha256": "21ca2759ff79a281f7e6a9ddd8a6eac42a4b494429da03e4312dc7bfc7cbc26a"
+  },
+  {
+    "number": "09",
+    "slug": "09-content-news-recommendation",
+    "original_file": "Project_09_Content_Based_News_Recommendation_NumPy_Sklearn_Transformer(2).ipynb",
+    "title": "Content-Based News Recommendation",
+    "category": "Transformers",
+    "notebook_sha256": "938331ca5fac755b2d72f63b57c34abaf90031d974dbaaed927d65130efed658"
+  },
+  {
+    "number": "10",
+    "slug": "10-tiny-gpt",
+    "original_file": "Project_10_Tiny_GPT_From_Scratch_NumPy_PyTorch_Beginner(2).ipynb",
+    "title": "Tiny GPT from Scratch",
+    "category": "LLM & AI Systems",
+    "notebook_sha256": "e70e8a0c2965873769633721414ba7211c27a3aa653737b0d4d72bb70f929e1b"
+  },
+  {
+    "number": "11",
+    "slug": "11-mortgage-gpt-rag",
+    "original_file": "Project_11_Mortgage_GPT_and_RAG_NumPy_Sklearn_PyTorch_Beginner(2).ipynb",
+    "title": "Mortgage GPT & RAG from Scratch",
+    "category": "LLM & AI Systems",
+    "notebook_sha256": "e53b9334fe7fb171f236f7771f553691f8d085614074933fe4612cd4d15f1819"
+  },
+  {
+    "number": "12",
+    "slug": "12-ab-checkout",
+    "original_file": "Project_12_AB_Testing_Checkout_Comprehensive_From_Scratch(2).ipynb",
+    "title": "A/B Testing: Checkout Conversion",
+    "category": "Experimentation",
+    "notebook_sha256": "94e3e9bca9e21f08ebd6fd46976fcf91471863535841507759a82c9fc2cb1ef2"
+  },
+  {
+    "number": "13",
+    "slug": "13-advanced-ab-search",
+    "original_file": "Project_13_Advanced_AB_Search_Ranking_Experiment_Design_v2(3).ipynb",
+    "title": "Advanced A/B Testing: Search Ranking",
+    "category": "Experimentation",
+    "notebook_sha256": "0f954adc56dc7865b971bc116199f0064e0f863edf6bc9378c42b034687b53ea"
+  },
+  {
+    "number": "14",
+    "slug": "14-homebuyer-did",
+    "original_file": "Project_14_Causal_Inference_Homebuyer_DiD_Comprehensive(2).ipynb",
+    "title": "DiD: Homebuyer Assistance Program",
+    "category": "Causal Inference",
+    "notebook_sha256": "ed7f1273c2c2deee112cec2b460dac4959db616e47a09823a4d3f01046b92f33"
+  },
+  {
+    "number": "15",
+    "slug": "15-mortgage-psm-dml",
+    "original_file": "Project_15_Causal_Inference_Mortgage_Counseling_PSM_DML_Comprehensive(2).ipynb",
+    "title": "Mortgage Counseling: PSM vs Double ML",
+    "category": "Causal Inference",
+    "notebook_sha256": "7ecec1b9582261d4aa991bd45bd4916b245b3f1efd1ed03935ad1e918f2cf627"
+  },
+  {
+    "number": "16",
+    "slug": "16-hpi-forecasting",
+    "original_file": "Project_16_HPI_Forecasting_All_In_One(2).ipynb",
+    "title": "Forecasting the Housing Price Index",
+    "category": "Time Series",
+    "notebook_sha256": "96e51ed5654f41f27c2f3204a1117f2608384f5b8b624019a0036c989b4c8aa0"
+  }
+]

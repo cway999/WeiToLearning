@@ -1,0 +1,146 @@
+[
+  {
+    "project": "01",
+    "track": "Machine Learning",
+    "title": "Predicting House Sales with Machine Learning",
+    "python_cells": 23,
+    "saved_png_images": 3,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "02",
+    "track": "Machine Learning",
+    "title": "Search & Ranking from Scratch",
+    "python_cells": 36,
+    "saved_png_images": 1,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "03",
+    "track": "Machine Learning",
+    "title": "K-Means Clustering from Scratch",
+    "python_cells": 19,
+    "saved_png_images": 5,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "04",
+    "track": "Deep Learning",
+    "title": "Deep Learning & Neural Networks from Scratch",
+    "python_cells": 26,
+    "saved_png_images": 7,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "05",
+    "track": "Deep Learning",
+    "title": "PyTorch from Zero: Feed Engagement",
+    "python_cells": 45,
+    "saved_png_images": 4,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "06",
+    "track": "Deep Learning",
+    "title": "Two-Tower Neural Retrieval from Scratch",
+    "python_cells": 27,
+    "saved_png_images": 4,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "07",
+    "track": "Transformers",
+    "title": "Transformer Encoder from Scratch",
+    "python_cells": 25,
+    "saved_png_images": 5,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "08",
+    "track": "Transformers",
+    "title": "Transformer Decoder: NumPy to PyTorch",
+    "python_cells": 25,
+    "saved_png_images": 2,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "09",
+    "track": "Transformers",
+    "title": "Content-Based News Recommendation",
+    "python_cells": 20,
+    "saved_png_images": 2,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "10",
+    "track": "LLM & AI Systems",
+    "title": "Tiny GPT from Scratch",
+    "python_cells": 25,
+    "saved_png_images": 3,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "11",
+    "track": "LLM & AI Systems",
+    "title": "Mortgage GPT & RAG from Scratch",
+    "python_cells": 19,
+    "saved_png_images": 1,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "12",
+    "track": "Experimentation",
+    "title": "A/B Testing: Checkout Conversion",
+    "python_cells": 25,
+    "saved_png_images": 8,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "13",
+    "track": "Experimentation",
+    "title": "Advanced A/B Testing: Search Ranking",
+    "python_cells": 29,
+    "saved_png_images": 8,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "14",
+    "track": "Causal Inference",
+    "title": "DiD: Homebuyer Assistance Program",
+    "python_cells": 25,
+    "saved_png_images": 8,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "15",
+    "track": "Causal Inference",
+    "title": "Mortgage Counseling: PSM vs Double ML",
+    "python_cells": 29,
+    "saved_png_images": 6,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  },
+  {
+    "project": "16",
+    "track": "Time Series",
+    "title": "Forecasting the Housing Price Index",
+    "python_cells": 28,
+    "saved_png_images": 11,
+    "pandoc_structure": "passed",
+    "notebook_outputs_preserved": true
+  }
+]

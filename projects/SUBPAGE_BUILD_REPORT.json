@@ -1,0 +1,146 @@
+[
+  {
+    "project": "01",
+    "category": "ml",
+    "filename": "01-housing-classification/project.qmd",
+    "nb_bytes": 209998,
+    "html_bytes": 324702,
+    "code_cells": 23,
+    "embedded_png": 3
+  },
+  {
+    "project": "02",
+    "category": "ml",
+    "filename": "02-search-and-ranking/project.qmd",
+    "nb_bytes": 144564,
+    "html_bytes": 280400,
+    "code_cells": 36,
+    "embedded_png": 1
+  },
+  {
+    "project": "03",
+    "category": "ml",
+    "filename": "03-kmeans-clustering/project.qmd",
+    "nb_bytes": 430815,
+    "html_bytes": 496981,
+    "code_cells": 19,
+    "embedded_png": 5
+  },
+  {
+    "project": "04",
+    "category": "dl",
+    "filename": "04-neural-networks-numpy/project.qmd",
+    "nb_bytes": 517391,
+    "html_bytes": 697687,
+    "code_cells": 26,
+    "embedded_png": 7
+  },
+  {
+    "project": "05",
+    "category": "dl",
+    "filename": "05-pytorch-from-zero/project.qmd",
+    "nb_bytes": 400572,
+    "html_bytes": 655893,
+    "code_cells": 45,
+    "embedded_png": 4
+  },
+  {
+    "project": "06",
+    "category": "dl",
+    "filename": "06-two-tower-retrieval/project.qmd",
+    "nb_bytes": 247389,
+    "html_bytes": 372023,
+    "code_cells": 27,
+    "embedded_png": 4
+  },
+  {
+    "project": "07",
+    "category": "transformers",
+    "filename": "07-transformer-encoder/project.qmd",
+    "nb_bytes": 292766,
+    "html_bytes": 421881,
+    "code_cells": 25,
+    "embedded_png": 5
+  },
+  {
+    "project": "08",
+    "category": "transformers",
+    "filename": "08-transformer-decoder/project.qmd",
+    "nb_bytes": 190348,
+    "html_bytes": 336572,
+    "code_cells": 25,
+    "embedded_png": 2
+  },
+  {
+    "project": "09",
+    "category": "transformers",
+    "filename": "09-content-news-recommendation/project.qmd",
+    "nb_bytes": 167947,
+    "html_bytes": 283376,
+    "code_cells": 20,
+    "embedded_png": 2
+  },
+  {
+    "project": "10",
+    "category": "llm",
+    "filename": "10-tiny-gpt/project.qmd",
+    "nb_bytes": 235773,
+    "html_bytes": 382692,
+    "code_cells": 25,
+    "embedded_png": 3
+  },
+  {
+    "project": "11",
+    "category": "llm",
+    "filename": "11-mortgage-gpt-rag/project.qmd",
+    "nb_bytes": 132177,
+    "html_bytes": 229723,
+    "code_cells": 19,
+    "embedded_png": 1
+  },
+  {
+    "project": "12",
+    "category": "experiments",
+    "filename": "12-ab-checkout/project.qmd",
+    "nb_bytes": 371974,
+    "html_bytes": 499657,
+    "code_cells": 25,
+    "embedded_png": 8
+  },
+  {
+    "project": "13",
+    "category": "experiments",
+    "filename": "13-advanced-ab-search/project.qmd",
+    "nb_bytes": 382292,
+    "html_bytes": 524235,
+    "code_cells": 29,
+    "embedded_png": 8
+  },
+  {
+    "project": "14",
+    "category": "causal",
+    "filename": "14-homebuyer-did/project.qmd",
+    "nb_bytes": 513518,
+    "html_bytes": 618689,
+    "code_cells": 25,
+    "embedded_png": 8
+  },
+  {
+    "project": "15",
+    "category": "causal",
+    "filename": "15-mortgage-psm-dml/project.qmd",
+    "nb_bytes": 326394,
+    "html_bytes": 467327,
+    "code_cells": 29,
+    "embedded_png": 6
+  },
+  {
+    "project": "16",
+    "category": "ts",
+    "filename": "16-hpi-forecasting/project.qmd",
+    "nb_bytes": 1002706,
+    "html_bytes": 1116292,
+    "code_cells": 28,
+    "embedded_png": 11
+  }
+]

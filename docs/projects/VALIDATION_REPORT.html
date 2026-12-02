@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>validation_report – Wei to Learning</title>
+<title>validation_report – Wei to Learn</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,41 +25,6 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -111,6 +76,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../typography.css">
+<link rel="stylesheet" href="../site-layout.css">
 </head>
 
 <body class="nav-fixed quarto-light">
@@ -121,7 +88,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">Wei to Learning</span>
+    <span class="navbar-title">Wei to Learn</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -162,12 +129,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#weitolearning-execution-validation-report" id="toc-weitolearning-execution-validation-report" class="nav-link active" data-scroll-target="#weitolearning-execution-validation-report">WeiToLearning — Execution &amp; Validation Report</a>
-  <ul class="collapse">
-  <li><a href="#verified-illustrative-outcomes" id="toc-verified-illustrative-outcomes" class="nav-link" data-scroll-target="#verified-illustrative-outcomes">Verified illustrative outcomes</a></li>
-  <li><a href="#important-limitations" id="toc-important-limitations" class="nav-link" data-scroll-target="#important-limitations">Important limitations</a></li>
-  <li><a href="#reproduction-command" id="toc-reproduction-command" class="nav-link" data-scroll-target="#reproduction-command">Reproduction command</a></li>
-  </ul></li>
+  <li><a href="#quarto-site-conversion-validation" id="toc-quarto-site-conversion-validation" class="nav-link active" data-scroll-target="#quarto-site-conversion-validation">Quarto Site Conversion Validation</a></li>
   </ul>
 </nav>
     </div>
@@ -177,122 +139,152 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
-<section id="weitolearning-execution-validation-report" class="level1">
-<h1>WeiToLearning — Execution &amp; Validation Report</h1>
-<p><strong>All 12 notebooks were executed from first code cell to last with <code>nbclient</code> in separate Python 3 kernels.</strong> Notebook outputs, figures and printed diagnostics are stored in the <code>.ipynb</code> files. No notebook contains an execution error. This report is a <strong>runnable-code check, not a guarantee of model generalization or causal identification</strong>.</p>
+<section id="quarto-site-conversion-validation" class="level1">
+<h1>Quarto Site Conversion Validation</h1>
+<p>The uploaded notebooks were inspected and converted into Quarto-compatible <code>.qmd</code> pages without rerunning the models.</p>
+<ul>
+<li><strong>16 notebooks</strong>, <strong>7 categories</strong>, <strong>16 project subpages</strong>.</li>
+<li>16/16 detail pages and the index passed a Pandoc HTML-structure parse.</li>
+<li>16/16 original code-cell sources and all saved notebook outputs were verified unchanged.</li>
+<li>Only Project 03, 04 and 05 first Markdown headings were renumbered for this new organization.</li>
+<li>426 Python code cells and 78 saved PNG plots carried into project subpages.</li>
+<li>Standalone HTML browser tests passed at viewports 1560, 1120, 720 and 390 pixels, including category switches and representative detail pages (7 of 16).</li>
+<li><strong>Quarto CLI was unavailable in this environment</strong>, so a full Quarto render has not been tested. Run <code>quarto render</code> and <code>quarto preview</code> locally before publishing.</li>
+</ul>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 17%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Project folder</th>
-<th style="text-align: right;">Cells</th>
-<th style="text-align: right;">Code cells executed</th>
-<th style="text-align: right;">Plot cells with PNG</th>
+<th>#</th>
+<th>Learning track</th>
+<th style="text-align: right;">Notebook code cells</th>
+<th style="text-align: right;">Saved PNG figures</th>
+<th>Pandoc</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>01-housing-price-delinquency</td>
-<td style="text-align: right;">15</td>
-<td style="text-align: right;">6</td>
+<td>01</td>
+<td>Machine Learning</td>
+<td style="text-align: right;">23</td>
 <td style="text-align: right;">3</td>
+<td>Passed</td>
 </tr>
 <tr class="even">
-<td>02-search-learning-to-rank</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">6</td>
+<td>02</td>
+<td>Machine Learning</td>
+<td style="text-align: right;">36</td>
 <td style="text-align: right;">1</td>
+<td>Passed</td>
 </tr>
 <tr class="odd">
-<td>03-neural-delinquency</td>
-<td style="text-align: right;">13</td>
+<td>03</td>
+<td>Machine Learning</td>
+<td style="text-align: right;">19</td>
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">2</td>
+<td>Passed</td>
 </tr>
 <tr class="even">
-<td>04-two-tower-retrieval</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">2</td>
-</tr>
-<tr class="odd">
-<td>05-transformer-query-correction</td>
-<td style="text-align: right;">17</td>
+<td>04</td>
+<td>Deep Learning</td>
+<td style="text-align: right;">26</td>
 <td style="text-align: right;">7</td>
-<td style="text-align: right;">1</td>
+<td>Passed</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>Deep Learning</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">4</td>
+<td>Passed</td>
 </tr>
 <tr class="even">
-<td>06-content-news-recommendation</td>
-<td style="text-align: right;">15</td>
-<td style="text-align: right;">6</td>
+<td>06</td>
+<td>Deep Learning</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">4</td>
+<td>Passed</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>Transformers</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">5</td>
+<td>Passed</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td>Transformers</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2</td>
+<td>Passed</td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td>Transformers</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2</td>
+<td>Passed</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>LLM &amp; AI Systems</td>
+<td style="text-align: right;">25</td>
 <td style="text-align: right;">3</td>
+<td>Passed</td>
 </tr>
 <tr class="odd">
-<td>07-tiny-gpt-products</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">2</td>
-</tr>
-<tr class="even">
-<td>08-mortgage-rag</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">7</td>
+<td>11</td>
+<td>LLM &amp; AI Systems</td>
+<td style="text-align: right;">19</td>
 <td style="text-align: right;">1</td>
-</tr>
-<tr class="odd">
-<td>09-ab-checkout</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">2</td>
+<td>Passed</td>
 </tr>
 <tr class="even">
-<td>10-advanced-ranking-experiment</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">2</td>
+<td>12</td>
+<td>Experimentation</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">8</td>
+<td>Passed</td>
 </tr>
 <tr class="odd">
-<td>11-did-homebuyer</td>
-<td style="text-align: right;">15</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">2</td>
+<td>13</td>
+<td>Experimentation</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">8</td>
+<td>Passed</td>
 </tr>
 <tr class="even">
-<td>12-psm-vs-double-ml</td>
-<td style="text-align: right;">15</td>
+<td>14</td>
+<td>Causal Inference</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">8</td>
+<td>Passed</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Causal Inference</td>
+<td style="text-align: right;">29</td>
 <td style="text-align: right;">6</td>
-<td style="text-align: right;">3</td>
+<td>Passed</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>Time Series</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">11</td>
+<td>Passed</td>
 </tr>
 </tbody>
 </table>
-<section id="verified-illustrative-outcomes" class="level2">
-<h2 class="anchored" data-anchor-id="verified-illustrative-outcomes">Verified illustrative outcomes</h2>
-<ul>
-<li><strong>02 Search:</strong> Test NDCG@10: random <strong>0.347</strong>, raw BM25 <strong>0.604</strong>, synonym-normalized BM25 <strong>0.811</strong>, pairwise ranker <strong>0.934</strong> (synthetic data).</li>
-<li><strong>05 Query correction:</strong> greedy held-out exact match approximately <strong>0.667</strong>; teacher-forced token accuracy is higher and must not be substituted for free-running accuracy.</li>
-<li><strong>07 Tiny GPT:</strong> attribute combinations are held out; compare the neural model with a deterministic template baseline, which is adequate for this simple language generator.</li>
-<li><strong>09 Checkout A/B:</strong> approximately <strong>+1.5 percentage point</strong> conversion effect in the simulated randomized test; the latency guardrail worsens in the simulation.</li>
-<li><strong>11 Homebuyer DiD:</strong> the implementation shows a common rollout date, cluster-adjusted TWFE, event study, placebo and a deliberate parallel-trends violation.</li>
-<li><strong>12 Mortgage counseling:</strong> sample true ATT approximately <strong>−0.0887</strong> and cross-fitted DML ATT approximately <strong>−0.0837</strong> (risk difference) for a simulated observational study.</li>
-</ul>
-</section>
-<section id="important-limitations" class="level2">
-<h2 class="anchored" data-anchor-id="important-limitations">Important limitations</h2>
-<ol type="1">
-<li><strong>Synthetic data:</strong> scores from toy generators cannot establish expected production performance. The news recommendation generator has distinct topical vocabulary; 1.0 Recall@5 is a sign of an easy benchmark. Real public data testing is an extension, not bundled.</li>
-<li><strong>RAG/LLM:</strong> Project 08 runs real local retrieval and grounded extractive output; it <strong>does not benchmark an actual generative LLM</strong>. The optional integration hook needs independently obtained model weights and validation. Project 07 does train an original tiny GPT from random weights, but only on templated synthetic descriptions.</li>
-<li><strong>Double ML:</strong> model flexibility and cross-fitting do not overcome omitted-confounder bias. PSM uncertainty requires additional attention when matching with replacement.</li>
-<li><strong>Quarto:</strong> The page’s Markdown was checked with Pandoc. A full Quarto CLI render was not possible in the authoring environment; run <code>quarto preview</code> in your repository to verify site navigation and theming.</li>
-<li><strong>Compute:</strong> Runs used CPU with small models and fixed random seeds; runtimes and numerical results can vary across CPU, CUDA and Apple MPS versions.</li>
-</ol>
-</section>
-<section id="reproduction-command" class="level2">
-<h2 class="anchored" data-anchor-id="reproduction-command">Reproduction command</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> projects/requirements.txt</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">jupyter</span> lab</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Open any notebook and select <strong>Run All</strong>. Individual notebooks regenerate their own synthetic data and plots. No private data is bundled.</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

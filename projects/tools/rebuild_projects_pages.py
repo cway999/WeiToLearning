@@ -6,93 +6,73 @@ from nbconvert import HTMLExporter
 import nbformat
 
 # Standalone builder, also copied into projects/tools so users can rebuild after editing notebooks.
-CATEGORY = [
-    ('ml','Machine Learning','Regression, feature engineering, search and ranking.', ['01','02']),
-    ('dl','Deep Learning','Manual backpropagation and neural retrieval.', ['03','04']),
-    ('transformers','Transformers','Search query correction and content-based recommendation.', ['05','06']),
-    ('llm','LLM & AI Systems','Autoregressive generation and evidence-grounded retrieval.', ['07','08']),
-    ('experiments','Experimentation','A/B analysis, metrics, logging failures and decisions.', ['09','10']),
-    ('causal','Causal Inference','Policy evaluation, matching and Double Machine Learning.', ['11','12']),
-]
-INFO={
- '01':('Housing Prices & Mortgage Delinquency','Regression · Classification · Cross-validation','Build linear/logistic models and compare against stronger tabular baselines.'),
- '02':('E-commerce Search & Learning to Rank','BM25 · Pairwise Ranking · NDCG@10','Simulate queries and products, then improve relevance from lexical retrieval to learned ranking.'),
- '03':('Neural Network for Mortgage Delinquency','NumPy MLP · Backpropagation · PR-AUC','Derive gradients manually and benchmark against logistic regression.'),
- '04':('Two-Tower Neural Retrieval','Embeddings · Contrastive Loss · Recall@K','Train separate query and document towers for fast candidate retrieval.'),
- '05':('Transformer Search Query Correction','Encoder–Decoder · Attention · Exact Match','Build a tiny encoder–decoder for typo correction on synthetic search terms.'),
- '06':('Content-Based News Recommendation','TF-IDF · Transformer Encoder · Top-K','Compare a lexical baseline and a small neural text encoder.'),
- '07':('Tiny GPT: Product Description Generation','Decoder-only GPT · Causal Attention · Perplexity','Train an autoregressive Transformer on synthetic product descriptions.'),
- '08':('Mortgage Knowledge Retrieval & Grounded Answers','BM25 · Hybrid Retrieval · Citations','Evaluate retrieval and extractive answers; generative LLM integration is an extension.'),
- '09':('A/B Testing: Checkout Conversion','Randomization · Confidence Intervals · CUPED','Analyze simulated online experiments and make an evidence-based product decision.'),
- '10':('Advanced A/B: Search Ranking Metrics','SRM · Ratio Metrics · Bootstrap','Diagnose conflicting CTR and revenue metrics plus logging failures.'),
- '11':('DiD: First-Time Homebuyer Assistance','Panel Data · TWFE · Event Study','Estimate the impact of a simulated housing policy under identification assumptions.'),
- '12':('PSM vs Double ML: Mortgage Counseling','Matching · DML-IRM · ATT','Compare propensity-score matching with cross-fitted Double ML on the same target.'),
-}
+CATEGORY = [('ml', 'Machine Learning', 'Supervised learning, search and unsupervised clustering.', ['01', '02', '03']), ('dl', 'Deep Learning', 'Neural networks, PyTorch fundamentals and neural retrieval.', ['04', '05', '06']), ('transformers', 'Transformers', 'Build encoders and decoders, then learn neural news recommendation.', ['07', '08', '09']), ('llm', 'LLM & AI Systems', 'Implement a tiny GPT and a mortgage RAG assistant.', ['10', '11']), ('experiments', 'Experimentation', 'Checkout A/B tests and search-ranking experiments.', ['12', '13']), ('causal', 'Causal Inference', 'Difference-in-Differences, PSM and Double Machine Learning.', ['14', '15']), ('ts', 'Time Series', 'Forecast housing price indices using regression, ARIMAX and XGBoost.', ['16'])]
+INFO = {'01': ('Predicting House Sales with Machine Learning', 'Classification · Feature Engineering · Model Comparison', 'Predict whether a housing listing sells within 30 days with simulated housing data.'), '02': ('Search & Ranking from Scratch', 'TF-IDF · BM25 · Ranking Metrics', 'Build lexical search and learning-to-rank baselines on simulated queries and documents.'), '03': ('K-Means Clustering from Scratch', 'K-Means · Segmentation · Unsupervised Learning', 'Segment streaming-platform users with NumPy and a hand-built K-Means algorithm.'), '04': ('Deep Learning & Neural Networks from Scratch', 'NumPy · Manual Backpropagation · MLP', 'Build a neural network to predict social feed engagement and derive gradients by hand.'), '05': ('PyTorch from Zero: Feed Engagement', 'Autograd · Tensors · Training Loop', 'Rebuild a social feed click-prediction system using PyTorch fundamentals.'), '06': ('Two-Tower Neural Retrieval from Scratch', 'Embeddings · Contrastive Learning · Recall@K', 'Train user and video embeddings for candidate retrieval in a short-video recommender.'), '07': ('Transformer Encoder from Scratch', 'Self-Attention · Word Order · Text Classification', 'Learn how attention represents word order and predicts message categories.'), '08': ('Transformer Decoder: NumPy to PyTorch', 'Causal Mask · Decoder-only · Next-Token', 'Create an autoregressive language model and compare NumPy and PyTorch implementations.'), '09': ('Content-Based News Recommendation', 'TF-IDF · Transformer Encoder · Similarity', 'Build a content-based news recommender using classical and neural text representations.'), '10': ('Tiny GPT from Scratch', 'Tokenizer · Causal Self-Attention · Language Modeling', 'Train a tiny GPT to generate news headlines from a self-contained synthetic corpus.'), '11': ('Mortgage GPT & RAG from Scratch', 'Retrieval · Tiny GPT · Evidence-based QA', 'Build a local educational mortgage knowledge assistant with retrieval and generation components.'), '12': ('A/B Testing: Checkout Conversion', 'Randomization · Confidence Intervals · CUPED', 'Analyze a simulated checkout experiment and make an evidence-based launch decision.'), '13': ('Advanced A/B Testing: Search Ranking', 'Power · SRM · Bootstrap · Guardrails', 'Design and diagnose online ranking experiments with metric conflicts and logging pitfalls.'), '14': ('DiD: Homebuyer Assistance Program', 'Panel Data · TWFE · Event Study', 'Estimate the impact of a simulated first-time homebuyer policy on mortgage applications.'), '15': ('Mortgage Counseling: PSM vs Double ML', 'Matching · AIPW · Cross-Fitting', 'Estimate mortgage counseling effects using classical matching and Double ML.'), '16': ('Forecasting the Housing Price Index', 'Time Series Regression · ARIMAX · XGBoost', 'Forecast synthetic house price index levels and compare time-aware predictive models.')}
 
 CSS=r'''
-/* Scoped styles for both /projects/ and its 12 independent project subpages. */
+/* Scoped styles for both /projects/ and its 16 independent project subpages. */
 #wtp{box-sizing:border-box;width:100%;max-width:1280px;min-width:0;margin:0 auto;padding:27px 28px 56px;--accent:#147f73;--primary:var(--bs-body-color,#273747);--muted:var(--bs-secondary-color,#6e7e88);--border:var(--bs-border-color,#dce6e9);--surface:var(--bs-body-bg,#fff);color:var(--primary);font-family:inherit;font-size:16px;line-height:1.65}
 #wtp *{box-sizing:border-box}
 #wtp [hidden]{display:none!important}
 #wtp .hero{padding:6px 2px 23px;border-bottom:1px solid var(--border)}
-#wtp .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em}
-#wtp .hero h1{font-size:clamp(30px,2.8vw,36px);letter-spacing:-.034em;line-height:1.18;margin:7px 0 11px}
-#wtp .lead{color:var(--muted);font-size:16px;line-height:1.7;max-width:860px;margin:0}
-#wtp .stats{display:flex;flex-wrap:wrap;gap:19px;margin-top:15px;color:var(--muted);font-size:14px}
+#wtp .eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.12em}
+#wtp .hero h1{font-size:clamp(29px,3vw,40px);letter-spacing:-.034em;line-height:1.18;margin:7px 0 11px}
+#wtp .lead{color:var(--muted);font-size:17px;line-height:1.7;max-width:860px;margin:0}
+#wtp .stats{display:flex;flex-wrap:wrap;gap:19px;margin-top:15px;color:var(--muted);font-size:12px}
 #wtp .stats strong{color:var(--primary)}
 #wtp .layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:27px;width:100%;min-width:0;margin-top:24px;align-items:start}
 #wtp .layout > *,#wtp .mainpane{min-width:0;max-width:100%}
 #wtp .sidebar{grid-column:1;position:sticky;top:78px;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:13px 12px 15px;z-index:2}
-#wtp .side-label{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.11em;padding:7px 10px 10px}
+#wtp .side-label{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.11em;padding:7px 10px 10px}
 #wtp .side-list{display:flex;flex-direction:column;gap:3px}
 #wtp .side-cat{color:var(--primary);border:0;border-radius:8px;text-decoration:none!important;font-size:15px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:500;cursor:pointer;line-height:1.4}
 #wtp .side-cat:hover{background:rgba(20,127,115,.06);color:var(--accent)}
 #wtp .side-cat[aria-current="page"]{background:rgba(20,127,115,.12);color:var(--accent);font-weight:750}
-#wtp .side-count{font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+#wtp .side-count{font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
 #wtp .sidebar-hint{color:var(--muted);font-size:13px;padding:10px 10px 0;margin:0;line-height:1.6}
 #wtp .mainpane{grid-column:2}
 #wtp .panel-header{display:flex;align-items:end;justify-content:space-between;gap:13px;margin:2px 0 19px}
-#wtp .panel-header h2{font-size:24px;letter-spacing:-.03em;margin:4px 0 6px;line-height:1.26}
-#wtp .panel-header p{color:var(--muted);font-size:15px;margin:0}
-#wtp .project-count{font-size:13px;white-space:nowrap;color:var(--muted);padding-bottom:5px}
+#wtp .panel-header h2{font-size:28px;letter-spacing:-.03em;margin:4px 0 6px;line-height:1.26}
+#wtp .panel-header p{color:var(--muted);font-size:16px;margin:0}
+#wtp .project-count{font-size:11px;white-space:nowrap;color:var(--muted);padding-bottom:5px}
 #wtp .project-list{display:flex;flex-direction:column;gap:13px}
 #wtp .project-card{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:19px 21px;min-width:0;transition:border-color .15s,box-shadow .15s}
 #wtp .project-card:hover{border-color:rgba(20,127,115,.6);box-shadow:0 4px 18px rgba(20,127,115,.07)}
-#wtp .number{color:var(--accent);font-weight:800;letter-spacing:.12em;font-size:12px}
-#wtp .card-link{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--primary);font-size:19px;font-weight:760;line-height:1.4;text-decoration:none!important;margin:6px 0}
+#wtp .number{color:var(--accent);font-weight:800;letter-spacing:.12em;font-size:10px}
+#wtp .card-link{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--primary);font-size:18px;font-weight:760;line-height:1.4;text-decoration:none!important;margin:6px 0}
 #wtp .card-link:hover{color:var(--accent)}
 #wtp .card-link .arrow{color:var(--accent);font-weight:600;font-size:17px}
-#wtp .card-desc{font-size:15px;color:var(--muted);margin:6px 0 5px}
-#wtp .tags{color:var(--accent);font-size:13px;font-weight:650}
-#wtp .note{margin-top:22px;border-left:3px solid var(--accent);background:rgba(20,127,115,.05);border-radius:5px;font-size:14px;color:var(--muted);padding:12px 15px}
-#wtp .back-link{color:var(--accent);font-size:14px;font-weight:700;text-decoration:none!important;display:inline-flex;align-items:center;gap:5px;margin-bottom:15px}
+#wtp .card-desc{font-size:16px;color:var(--muted);margin:6px 0 5px}
+#wtp .tags{color:var(--accent);font-size:11px;font-weight:650}
+#wtp .note{margin-top:22px;border-left:3px solid var(--accent);background:rgba(20,127,115,.05);border-radius:5px;font-size:12px;color:var(--muted);padding:12px 15px}
+#wtp .back-link{color:var(--accent);font-size:12px;font-weight:700;text-decoration:none!important;display:inline-flex;align-items:center;gap:5px;margin-bottom:15px}
 #wtp .back-link:hover{text-decoration:underline!important}
-#wtp .project-title{font-size:clamp(28px,2.6vw,34px);margin:7px 0 8px;letter-spacing:-.03em;line-height:1.25}
-#wtp .project-subhead{color:var(--muted);font-size:15px;margin:0 0 12px}
-#wtp .detail-tools{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:9px;padding:12px 15px;margin:16px 0 19px;font-size:14px}
+#wtp .project-title{font-size:clamp(24px,2.7vw,34px);margin:7px 0 8px;letter-spacing:-.03em;line-height:1.25}
+#wtp .project-subhead{color:var(--muted);font-size:13px;margin:0 0 12px}
+#wtp .detail-tools{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:9px;padding:12px 15px;margin:16px 0 19px;font-size:12px}
 #wtp .detail-tools a{color:var(--accent);font-weight:700;text-decoration:none!important}
 #wtp .detail-tools a:hover{text-decoration:underline!important}
 #wtp .detail-tools .label{color:var(--muted);margin-right:auto}
-#wtp .code-action{border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--accent);padding:5px 9px;cursor:pointer;font-size:13px;font-weight:650}
+#wtp .code-action{border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--accent);padding:5px 9px;cursor:pointer;font-size:12px;font-weight:650}
 #wtp .nb-container{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #wtp .nb-container .text_cell{margin:0}
 #wtp .nb-container .text_cell_render{font-size:16px;line-height:1.72}
-#wtp .nb-container .text_cell_render h1{font-size:28px;letter-spacing:-.025em;line-height:1.25;margin:10px 0 12px}
-#wtp .nb-container .text_cell_render h2{font-size:24px;margin:25px 0 9px;border-bottom:1px solid var(--border);padding-bottom:6px}
-#wtp .nb-container .text_cell_render h3{font-size:20px;margin:17px 0 8px}
+#wtp .nb-container .text_cell_render h1{font-size:25px;letter-spacing:-.025em;line-height:1.25;margin:10px 0 12px}
+#wtp .nb-container .text_cell_render h2{font-size:20px;margin:25px 0 9px;border-bottom:1px solid var(--border);padding-bottom:6px}
+#wtp .nb-container .text_cell_render h3{font-size:17px;margin:17px 0 8px}
 #wtp .nb-container .text_cell_render p{margin:9px 0}
 #wtp .nb-container .text_cell_render blockquote{border-left:3px solid var(--accent);padding:8px 13px;margin:12px 0;background:rgba(20,127,115,.05)}
 #wtp .nb-container .code_cell{margin:15px 0 20px}
 #wtp .code-block{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:3px 0 10px}
-#wtp .code-block summary{color:var(--accent);font-size:14px;font-weight:750;cursor:pointer;padding:9px 13px;background:rgba(20,127,115,.045)}
+#wtp .code-block summary{color:var(--accent);font-size:12px;font-weight:750;cursor:pointer;padding:9px 13px;background:rgba(20,127,115,.045)}
 #wtp .code-block .input{margin:0}
 #wtp .nb-container .input_area pre{font-size:13px;line-height:1.6;padding:13px;overflow-x:auto;white-space:pre;margin:0;background:var(--bs-tertiary-bg,#f6f8fa);border:0}
-#wtp .nb-container pre{font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-width:100%}
+#wtp .nb-container pre{font-size:11.5px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-width:100%}
 #wtp .nb-container .output_wrapper{margin:7px 0 16px;max-width:100%}
 #wtp .nb-container .output_subarea{max-width:100%;overflow-x:auto}
 #wtp .nb-container .output_stream pre{background:var(--bs-tertiary-bg,#f6f8fa);border:1px solid var(--border);border-radius:6px;padding:12px}
 #wtp .nb-container img{max-width:100%;height:auto;display:block;margin:10px auto}
-#wtp .nb-container table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:14px}
+#wtp .nb-container table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:12px}
 #wtp .nb-container th,#wtp .nb-container td{border:1px solid var(--border);padding:6px 9px;text-align:left}
 #wtp .nb-container th{background:rgba(20,127,115,.05)}
 #wtp .highlight .k,#wtp .highlight .kn{color:#0c6eac;font-weight:600}
@@ -100,12 +80,12 @@ CSS=r'''
 #wtp .highlight .c1{color:#768a97;font-style:italic}
 #wtp .highlight .nf,#wtp .highlight .nb{color:#8054b6}
 @media(max-width:850px){#wtp{padding:20px 18px 40px}#wtp .layout{grid-template-columns:184px minmax(0,1fr);gap:16px}#wtp .sidebar{padding:10px}#wtp .project-card{padding:15px}}
-@media(max-width:650px){#wtp{padding:17px 12px 30px}#wtp .layout{grid-template-columns:1fr;gap:16px}#wtp .sidebar,#wtp .mainpane{grid-column:1}#wtp .sidebar{position:sticky;top:50px;padding:8px 9px;max-height:175px;overflow-y:auto}#wtp .side-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#wtp .side-cat{font-size:11px;padding:7px}#wtp .sidebar-hint,#wtp .side-label{display:none}#wtp .panel-header h2{font-size:24px}#wtp .detail-tools .label{width:100%}}
+@media(max-width:650px){#wtp{padding:17px 12px 30px}#wtp .layout{grid-template-columns:1fr;gap:16px}#wtp .sidebar,#wtp .mainpane{grid-column:1}#wtp .sidebar{position:sticky;top:50px;padding:8px 9px;max-height:225px;overflow-y:auto}#wtp .side-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#wtp .side-cat{font-size:11px;padding:7px}#wtp .sidebar-hint,#wtp .side-label{display:none}#wtp .panel-header h2{font-size:24px}#wtp .detail-tools .label{width:100%}}
 '''
 
 INDEX_JS=r'''(function(){
   const root=document.getElementById('wtp'); if(!root)return;
-  const names=new Set(['ml','dl','transformers','llm','experiments','causal']);
+  const names=new Set(['ml','dl','transformers','llm','experiments','causal','ts']);
   function selected(){const param=new URLSearchParams(window.location.search).get('category');return names.has(param)?param:'ml';}
   function display(key,update){
     root.querySelectorAll('[data-category]').forEach(link=>{
@@ -138,8 +118,8 @@ def side_markup(active, depth):
     links=[]
     for key,title,desc,ids in CATEGORY:
         attrs=f' aria-current="page"' if key==active else ''
-        links.append(f'<a class="side-cat" data-category="{key}" href="{prefix}?category={key}"{attrs}><span>{html.escape(title)}</span><span class="side-count">2</span></a>')
-    return f'<div class="sidebar"><div class="side-label">BROWSE BY CATEGORY</div><nav aria-label="Project categories" class="side-list">{"".join(links)}</nav><p class="sidebar-hint">Choose a category to see its two projects. All notebooks open on separate pages.</p></div>'
+        links.append(f'<a class="side-cat" data-category="{key}" href="{prefix}?category={key}"{attrs}><span>{html.escape(title)}</span><span class="side-count">{len(ids)}</span></a>')
+    return f'<div class="sidebar"><div class="side-label">BROWSE BY CATEGORY</div><nav aria-label="Project categories" class="side-list">{"".join(links)}</nav><p class="sidebar-hint">Choose a category to see its projects. All notebooks open on separate pages.</p></div>'
 
 
 def frontmatter(title, resource=None):
@@ -175,7 +155,7 @@ def notebook_body(path):
         input_div=cell.select_one('div.input')
         if input_div:
             details=soup.new_tag('details',attrs={'class':'code-block'})
-            if i<=2:details['open']=''
+            if i<=1:details['open']=''
             summary=soup.new_tag('summary');summary.string=f'Python source · Cell {i}'
             details.append(summary)
             input_div.wrap(details)
@@ -184,11 +164,11 @@ def notebook_body(path):
     return body,len(code_nodes),body.count('data:image/png;base64')
 
 
-def main(root=None, create_previews=True):
+def main(root=None, create_previews=False):
     if root is None: root=Path(__file__).resolve().parents[2]/'projects'
     root=Path(root).resolve()
     files={p.parent.name[:2]:p for p in sorted(root.glob('*/index.ipynb'))}
-    assert sorted(files)==sorted(INFO),f'Expected all 12 notebooks in projects/; found {list(files)}'
+    assert sorted(files)==sorted(INFO),f'Expected all 16 notebooks in projects/; found {list(files)}'
     cat_by_pid={pid:key for key,_,_,ids in CATEGORY for pid in ids}
     sections=[]
     for key,title,desc,ids in CATEGORY:
@@ -200,12 +180,12 @@ def main(root=None, create_previews=True):
               <a class="card-link" href="./{slug}/project.html"><span>{html.escape(name)}</span><span class="arrow">↗</span></a>
               <p class="card-desc">{html.escape(description)}</p><div class="tags">{html.escape(tags)}</div></article>''')
         sections.append(f'''<section class="category-panel" data-panel="{key}" {'hidden' if key!='ml' else ''}>
-           <header class="panel-header"><div><span class="eyebrow">LEARNING TRACK</span><h2>{html.escape(title)}</h2><p>{html.escape(desc)}</p></div><span class="project-count">2 projects</span></header>
+           <header class="panel-header"><div><span class="eyebrow">LEARNING TRACK</span><h2>{html.escape(title)}</h2><p>{html.escape(desc)}</p></div><span class="project-count">{len(ids)} project{'s' if len(ids)!=1 else ''}</span></header>
            <div class="project-list">{''.join(items)}</div></section>''')
     index_body=f'''<div id="wtp">
       <header class="hero"><div class="eyebrow">WEITOLEARNING / LEARN BY BUILDING</div><h1>Machine Learning & AI Projects</h1>
-      <p class="lead">Twelve fully worked Jupyter notebooks. Select a learning track on the left, then open a dedicated project page for complete explanations, executable Python and saved charts.</p>
-      <div class="stats"><span><strong>12</strong> projects</span><span><strong>6</strong> learning tracks</span><span><strong>Python · Jupyter · Quarto</strong></span></div></header>
+      <p class="lead">Sixteen fully worked Jupyter notebooks. Select a learning track on the left, then open a dedicated project page for complete explanations, executable Python and saved charts.</p>
+      <div class="stats"><span><strong>16</strong> projects</span><span><strong>7</strong> learning tracks</span><span><strong>Python · Jupyter · Quarto</strong></span></div></header>
       <div class="layout">{side_markup('ml',0)}<div class="mainpane">{''.join(sections)}
       <div class="note">All datasets are synthetic and educational. Open a project to see code and precomputed results. The source notebooks live in the same GitHub repository.</div></div></div>
     </div>'''
@@ -220,10 +200,10 @@ def main(root=None, create_previews=True):
         github=f'https://github.com/cway999/WeiToLearning/blob/main/projects/{slug}/index.ipynb'
         detail=f'''<div id="wtp" data-project="{pid}">
          <header class="hero"><div class="eyebrow">WEITOLEARNING / LEARN BY BUILDING</div><h1>Machine Learning &amp; AI Projects</h1>
-         <p class="lead">Twelve hands-on notebooks covering foundational ML, deep learning, transformers, experiments and causal inference.</p></header>
+         <p class="lead">Sixteen hands-on notebooks covering foundational ML, deep learning, transformers, experiments and causal inference.</p></header>
          <div class="layout">{side_markup(key,1)}<main class="mainpane" id="wtp-notebook-main">
          <a class="back-link" href="../?category={key}">← Back to {html.escape(label)} projects</a>
-         <div class="number">PROJECT {pid} / 12</div>
+         <div class="number">PROJECT {pid} / 16</div>
          <h2 class="project-title">{html.escape(name)}</h2>
          <p class="project-subhead">{html.escape(tags)}</p>
          <div class="detail-tools"><span class="label">Executed notebook · Read-only website version</span>

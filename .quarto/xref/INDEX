@@ -166,5 +166,101 @@
   },
   "projects/10-advanced-ranking-experiment/project.qmd": {
     "project.html": "5fea9504"
+  },
+  "projects/14-homebuyer-did/project.qmd": {
+    "project.html": "ff49fb46"
+  },
+  "projects/14-homebuyer-did/index.ipynb": {
+    "index.html": "b3792af4"
+  },
+  "projects/13-advanced-ab-search/project.qmd": {
+    "project.html": "63a9a9fb"
+  },
+  "projects/13-advanced-ab-search/index.ipynb": {
+    "index.html": "3eba6d49"
+  },
+  "projects/15-mortgage-psm-dml/project.qmd": {
+    "project.html": "ecc8be15"
+  },
+  "projects/15-mortgage-psm-dml/index.ipynb": {
+    "index.html": "ac878ba5"
+  },
+  "projects/05-pytorch-from-zero/project.qmd": {
+    "project.html": "8ef17775"
+  },
+  "projects/05-pytorch-from-zero/index.ipynb": {
+    "index.html": "1a00eb9e"
+  },
+  "projects/03-kmeans-clustering/project.qmd": {
+    "project.html": "a3d1a4d0"
+  },
+  "projects/03-kmeans-clustering/index.ipynb": {
+    "index.html": "64135ff7"
+  },
+  "projects/01-housing-classification/project.qmd": {
+    "project.html": "025548f6"
+  },
+  "projects/01-housing-classification/index.ipynb": {
+    "index.html": "e377c227"
+  },
+  "projects/16-hpi-forecasting/project.qmd": {
+    "project.html": "f02b14d3"
+  },
+  "projects/16-hpi-forecasting/index.ipynb": {
+    "index.html": "702388cf"
+  },
+  "projects/02-search-and-ranking/project.qmd": {
+    "project.html": "b35e931b"
+  },
+  "projects/02-search-and-ranking/index.ipynb": {
+    "index.html": "6afde768"
+  },
+  "projects/12-ab-checkout/project.qmd": {
+    "project.html": "f63f7e26"
+  },
+  "projects/12-ab-checkout/index.ipynb": {
+    "index.html": "42ea95a0"
+  },
+  "projects/07-transformer-encoder/project.qmd": {
+    "project.html": "b625e929"
+  },
+  "projects/07-transformer-encoder/index.ipynb": {
+    "index.html": "0d788817"
+  },
+  "projects/10-tiny-gpt/project.qmd": {
+    "project.html": "34bfdfdd"
+  },
+  "projects/10-tiny-gpt/index.ipynb": {
+    "index.html": "0fc7652e"
+  },
+  "projects/04-neural-networks-numpy/project.qmd": {
+    "project.html": "9c1c2a1f"
+  },
+  "projects/04-neural-networks-numpy/index.ipynb": {
+    "index.html": "958a40be"
+  },
+  "projects/06-two-tower-retrieval/project.qmd": {
+    "project.html": "40423e5d"
+  },
+  "projects/06-two-tower-retrieval/index.ipynb": {
+    "index.html": "d56477f8"
+  },
+  "projects/11-mortgage-gpt-rag/project.qmd": {
+    "project.html": "114cb086"
+  },
+  "projects/11-mortgage-gpt-rag/index.ipynb": {
+    "index.html": "5c8cd910"
+  },
+  "projects/08-transformer-decoder/project.qmd": {
+    "project.html": "57688664"
+  },
+  "projects/08-transformer-decoder/index.ipynb": {
+    "index.html": "2b117495"
+  },
+  "projects/09-content-news-recommendation/project.qmd": {
+    "project.html": "d5676a7e"
+  },
+  "projects/09-content-news-recommendation/index.ipynb": {
+    "index.html": "34583da7"
   }
 }

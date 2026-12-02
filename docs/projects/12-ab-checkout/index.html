@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Project 12 — A/B Testing: Does a Simpler Checkout Help? – Wei to Learn</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../typography.css">
+<link rel="stylesheet" href="../../site-layout.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Wei to Learn</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog/index.html"> 
+<span class="menu-text">Technical Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#clickable-table-of-contents" id="toc-clickable-table-of-contents" class="nav-link active" data-scroll-target="#clickable-table-of-contents">Clickable table of contents</a></li>
+  <li><a href="#what-this-simple-simulator-does-not-capture" id="toc-what-this-simple-simulator-does-not-capture" class="nav-link" data-scroll-target="#what-this-simple-simulator-does-not-capture">What this simple simulator <strong>does not</strong> capture</a></li>
+  <li><a href="#practice-exercises" id="toc-practice-exercises" class="nav-link" data-scroll-target="#practice-exercises">Practice exercises</a></li>
+  <li><a href="#interview-questions-you-should-be-able-to-answer" id="toc-interview-questions-you-should-be-able-to-answer" class="nav-link" data-scroll-target="#interview-questions-you-should-be-able-to-answer">Interview questions you should be able to answer</a></li>
+  <li><a href="#final-takeaway" id="toc-final-takeaway" class="nav-link" data-scroll-target="#final-takeaway">Final takeaway</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Project 12 — A/B Testing: Does a Simpler Checkout Help?</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Experimentation / Causal Inference · Beginner-friendly · NumPy first → SciPy / statsmodels verification</strong></p>
+<blockquote class="blockquote">
+<p><strong>Business question:</strong> Should an e-commerce company launch a simplified checkout page? We want more purchases, but must protect revenue and page latency.</p>
+</blockquote>
+<p><strong>What makes this an A/B test (not an ML project)?</strong> We randomly assign eligible users to two versions and estimate a <strong>causal treatment effect</strong>. There is <strong>no predictive model</strong>, no model training, and no train/test split.</p>
+<p><strong>Synthetic-data disclosure:</strong> All users, purchases, and latency measurements are simulated. Results are <strong>not</strong> estimates of any real company’s performance.</p>
+<p><strong>Prior example:</strong> <a href="https://cway999.github.io/WeiToLearning/projects/09-ab-checkout/project.html">A/B Testing: Checkout Conversion — WeiToLearning</a>. This notebook follows its scenario and extends experiment design, data quality, inference, diagnostics, guardrails, sensitivity, and launch decisions.</p>
+<section id="clickable-table-of-contents" class="level3">
+<h3 class="anchored" data-anchor-id="clickable-table-of-contents">Clickable table of contents</h3>
+<ol type="1">
+<li><a href="#section-01">What we are testing</a></li>
+<li><a href="#section-02">Metrics, estimands, and hypotheses</a></li>
+<li><a href="#section-03">Plan MDE, power, and sample size</a></li>
+<li><a href="#section-04">Simulate checkout users</a></li>
+<li><a href="#section-05">Raw-data audit and deduplication</a></li>
+<li><a href="#section-06">Randomization check: SRM</a></li>
+<li><a href="#section-07">Pre-treatment covariate balance</a></li>
+<li><a href="#section-08">Explore conversion, revenue, and latency</a></li>
+<li><a href="#section-09">Conversion effect from scratch</a></li>
+<li><a href="#section-10">Check inference with packages</a></li>
+<li><a href="#section-11">Understanding p-values and CIs</a></li>
+<li><a href="#section-12">Relative lift and business impact</a></li>
+<li><a href="#section-13">Bootstrap confidence interval</a></li>
+<li><a href="#section-14">CUPED with a numerical example</a></li>
+<li><a href="#section-15">CUPED on the experiment</a></li>
+<li><a href="#section-16">Revenue per user vs.&nbsp;order value</a></li>
+<li><a href="#section-17">Latency guardrail with uncertainty</a></li>
+<li><a href="#section-18">Tail latency and missing data</a></li>
+<li><a href="#section-19">Mobile vs.&nbsp;desktop effects</a></li>
+<li><a href="#section-20">Multiple tests and interaction</a></li>
+<li><a href="#section-21">Day-level diagnostics</a></li>
+<li><a href="#section-22">A/A test: false positives</a></li>
+<li><a href="#section-23">Why repeated peeking is dangerous</a></li>
+<li><a href="#section-24">ITT vs.&nbsp;post-treatment filtering</a></li>
+<li><a href="#section-25">Make the ship / hold decision</a></li>
+<li><a href="#section-26">Final experiment report</a></li>
+<li><a href="#section-27">Limitations and interview practice</a></li>
+</ol>
+<p><strong>Learning path:</strong> First understand Sections <strong>01–03</strong> (what to measure), then <strong>05–10</strong> (can we trust the experiment?), and finally <strong>14–25</strong> (how to make a good decision). Predict the results of small numerical examples before running the code.</p>
+<p><strong>Tools:</strong> <code>numpy</code>, <code>pandas</code>, <code>matplotlib</code>, <code>scipy</code>, <code>statsmodels</code>. CPU only, no API keys.</p>
+<p><a id="section-01"></a> ## 01 — What are we testing?</p>
+<p>An online retailer wants to replace its <strong>standard checkout</strong> with a <strong>simplified checkout</strong>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Checkout experience</th>
+<th>Treatment value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Control (A)</strong></td>
+<td>Current checkout</td>
+<td><code>0</code></td>
+</tr>
+<tr class="even">
+<td><strong>Treatment (B)</strong></td>
+<td>Simplified checkout</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Randomization unit:</strong> A unique <strong>user</strong>. A user must be assigned to only one group.</p>
+<p><strong>Experiment population:</strong> Users who start checkout. Each assigned user is counted <strong>once</strong>. A user who does not purchase has <code>purchase = 0</code> and <code>revenue = $0</code>.</p>
+<p><strong>Outcome window:</strong> Purchase within 24 hours of starting checkout. Assume the experiment has finished and every included user has a complete 24-hour observation window.</p>
+<p><strong>Why random assignment matters:</strong> In expectation, groups have similar underlying purchase propensity. Without randomization, differences in behavior can be caused by who saw each page—not by the page itself.</p>
+<p><strong>Important assumption:</strong> Our toy simulator produces independent user outcomes. Real experiments may need cluster-level randomization, repeated-event handling, bot filtering, timezone controls, and delayed conversions.</p>
+<p><a id="section-02"></a> ## 02 — Metrics, estimands, and hypotheses</p>
+<p>An <strong>estimand</strong> is the exact quantity we want to know.</p>
+<p><strong>Primary metric: user-level checkout conversion rate.</strong></p>
+<p>[ p_A=, p_B= ]</p>
+<p>[ _{}=p_B-p_A ]</p>
+<p>If A is 8% and B is 9%, the absolute lift is <strong>1 percentage point (pp)</strong>, not 1%. The relative lift is <code>(9% - 8%) / 8% = 12.5%</code>.</p>
+<p>We use <strong>intention-to-treat (ITT)</strong>: analyze every eligible randomized user in the group assigned, including users whose page fails to load. This preserves the randomized comparison.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Metric</th>
+<th>Decision policy, declared <strong>before</strong> seeing results</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Primary</strong></td>
+<td>Purchase conversion per assigned user</td>
+<td>Two-sided test at <code>alpha = 0.05</code>; require the <strong>lower 95% CI &gt; 0</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Guardrail 1</strong></td>
+<td>Mean checkout latency (ms)</td>
+<td>Treatment may add at most <strong>20 ms</strong>; require <strong>one-sided 95% upper bound &lt; +20 ms</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>Guardrail 2</strong></td>
+<td>Revenue per randomized user ($)</td>
+<td>Tolerate at most <strong>$0.50 loss</strong>; require <strong>one-sided 95% lower bound &gt; -$0.50</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Diagnostics</strong></td>
+<td>SRM, pre-treatment balance, latency logging</td>
+<td>Require SRM <code>p &gt;= 0.001</code>, <code>|SMD| &lt; 0.1</code>, each group missing latency <code>&lt; 1%</code>, and the missing-share gap <code>&lt; 0.5pp</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Primary null hypothesis:</strong> (H_0:p_B=p_A). Alternative: (H_1:p_Bp_A).</p>
+<p>Using just one pre-declared primary metric avoids selectively choosing whichever metric later has the smallest p-value. The guardrails have different goals: they test whether harm is acceptably small, not whether the change differs from zero.</p>
+<div id="0a8ec454" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:02.240382Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:02.240284Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:02.909802Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:02.909332Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm, chisquare</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.power <span class="im">import</span> NormalIndPower</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.proportion <span class="im">import</span> proportion_effectsize, proportions_ztest, proportion_confint</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.multitest <span class="im">import</span> multipletests</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>SEED <span class="op">=</span> <span class="dv">42</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(SEED)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">"figure.figsize"</span>: (<span class="dv">8</span>, <span class="dv">4</span>), <span class="st">"axes.grid"</span>: <span class="va">True</span>, <span class="st">"grid.alpha"</span>: <span class="fl">0.2</span>})</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Fix experiment rules before inspecting outcomes.</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>ALPHA <span class="op">=</span> <span class="fl">0.05</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>SRM_ALPHA <span class="op">=</span> <span class="fl">0.001</span>        <span class="co"># SRM uses a stricter diagnostic threshold.</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>PLANNED_CONTROL_SHARE <span class="op">=</span> <span class="fl">0.50</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>LATENCY_MARGIN_MS <span class="op">=</span> <span class="dv">20</span>  <span class="co"># Allow at most +20 milliseconds of mean latency.</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>REVENUE_MARGIN_USD <span class="op">=</span> <span class="op">-</span><span class="fl">0.50</span>  <span class="co"># Allow no more than $0.50 loss per user.</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>MAX_LATENCY_MISSING_SHARE <span class="op">=</span> <span class="fl">0.01</span>  <span class="co"># Require at least 99% latency coverage in each group.</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>MAX_MISSING_SHARE_GAP <span class="op">=</span> <span class="fl">0.005</span>  <span class="co"># Require group missingness difference below 0.5pp.</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>BASELINE_CONVERSION <span class="op">=</span> <span class="fl">0.09</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>MDE <span class="op">=</span> <span class="fl">0.012</span>              <span class="co"># Smallest lift worth designing the test to detect: 1.2pp.</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>TARGET_POWER <span class="op">=</span> <span class="fl">0.80</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>N_USERS <span class="op">=</span> <span class="dv">48_000</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Primary: conversion; guardrails: latency and revenue per user"</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Alpha:"</span>, ALPHA, <span class="st">"MDE:"</span>, MDE, <span class="st">"Target power:"</span>, TARGET_POWER)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Primary: conversion; guardrails: latency and revenue per user
+Alpha: 0.05 MDE: 0.012 Target power: 0.8</code></pre>
+</div>
+</div>
+<p><a id="section-03"></a> ## 03 — Plan MDE, power, and sample size (before the experiment)</p>
+<p><strong>MDE (minimum detectable effect)</strong> is the size of effect the test is designed to detect reliably. It is <strong>not</strong> the smallest effect that can possibly be statistically significant.</p>
+<ul>
+<li><strong>Significance level (<code>alpha = 0.05</code>)</strong>: about 5% false-positive probability for one correctly executed test of a true null.</li>
+<li><strong>Power (<code>1 - beta = 0.80</code>)</strong>: about 80% probability of detecting the planning effect if it really exists.</li>
+<li><strong>MDE (<code>0.012</code>)</strong>: 1.2 percentage points, for example 9% → 10.2% conversion.</li>
+</ul>
+<p>A useful normal approximation for equal-size groups is:</p>
+<p>[ n_{} ]</p>
+<p>Here <code>p</code> is the expected baseline conversion. The formula is approximate because the variance differs slightly between the two rates. We verify using <strong>Cohen’s h</strong> and <code>NormalIndPower</code>.</p>
+<p><strong>Do not insert an extra factor of 2</strong> into Cohen’s h when calling <code>solve_power</code>: that function already handles the two groups.</p>
+<div id="f163f6ea" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:02.911536Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:02.911329Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:02.947487Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:02.946942Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) Calculate a rough required sample size per group directly from the formula.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>z_alpha <span class="op">=</span> norm.ppf(<span class="dv">1</span> <span class="op">-</span> ALPHA <span class="op">/</span> <span class="dv">2</span>)  <span class="co"># About 1.96.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>z_power <span class="op">=</span> norm.ppf(TARGET_POWER)   <span class="co"># About 0.84.</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>n_rough <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> (z_alpha <span class="op">+</span> z_power)<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> BASELINE_CONVERSION <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> BASELINE_CONVERSION) <span class="op">/</span> MDE<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) Verify using statsmodels and the correct two-proportion effect size (Cohen's h).</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>p0_plan <span class="op">=</span> BASELINE_CONVERSION</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>p1_plan <span class="op">=</span> BASELINE_CONVERSION <span class="op">+</span> MDE</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>cohen_h <span class="op">=</span> <span class="bu">abs</span>(proportion_effectsize(p1_plan, p0_plan))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>power_model <span class="op">=</span> NormalIndPower()</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>n_required <span class="op">=</span> power_model.solve_power(effect_size<span class="op">=</span>cohen_h, alpha<span class="op">=</span>ALPHA, power<span class="op">=</span>TARGET_POWER, ratio<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>planned_per_arm <span class="op">=</span> N_USERS <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>approx_actual_power <span class="op">=</span> power_model.power(effect_size<span class="op">=</span>cohen_h, nobs1<span class="op">=</span>planned_per_arm, alpha<span class="op">=</span>ALPHA, ratio<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Simple approximation: </span><span class="sc">{</span>n_rough<span class="sc">:,.0f}</span><span class="ss"> users per arm"</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"statsmodels calculation: </span><span class="sc">{</span>np<span class="sc">.</span>ceil(n_required)<span class="sc">:,.0f}</span><span class="ss"> users per arm"</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Available: about </span><span class="sc">{</span>planned_per_arm<span class="sc">:,.0f}</span><span class="ss"> users per arm"</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Approximate power with planned traffic: </span><span class="sc">{</span>approx_actual_power<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the sample-size trade-off across different MDEs.</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>mde_candidates <span class="op">=</span> np.array([<span class="fl">0.006</span>, <span class="fl">0.009</span>, <span class="fl">0.012</span>, <span class="fl">0.015</span>, <span class="fl">0.020</span>])</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>required_counts <span class="op">=</span> [</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">int</span>(np.ceil(power_model.solve_power(</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        effect_size<span class="op">=</span><span class="bu">abs</span>(proportion_effectsize(p0_plan <span class="op">+</span> m, p0_plan)),</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span>ALPHA, power<span class="op">=</span>TARGET_POWER, ratio<span class="op">=</span><span class="dv">1</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    )))</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> m <span class="kw">in</span> mde_candidates</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({<span class="st">"MDE (pp)"</span>: mde_candidates <span class="op">*</span> <span class="dv">100</span>, <span class="st">"Users per arm"</span>: required_counts}).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Simple approximation: 8,928 users per arm
+statsmodels calculation: 9,452 users per arm
+Available: about 24,000 users per arm
+Approximate power with planned traffic: 99.4%
+ MDE (pp)  Users per arm
+      0.6          36773
+      0.9          16575
+      1.2           9452
+      1.5           6131
+      2.0           3524</code></pre>
+</div>
+</div>
+<p><a id="section-04"></a> ## 04 — Simulate eligible users and outcomes</p>
+<p>We create <strong>48,000 synthetic checkout-entry users</strong>, each assigned randomly to A or B.</p>
+<p>The dataset includes:</p>
+<ul>
+<li><code>treatment</code>: assignment made <strong>before</strong> the checkout loads.</li>
+<li><code>mobile</code>: device type, known <strong>before</strong> treatment.</li>
+<li><code>pre_activity</code>: user activity from a <strong>previous week</strong>, measured before the experiment; valid for CUPED.</li>
+<li><code>prior_orders</code>: historical order count, also pre-treatment.</li>
+<li><code>loaded_ui</code>: whether the assigned page successfully loaded (<strong>post-treatment</strong>). We will not filter on this for the primary analysis.</li>
+<li><code>purchase</code>, <code>revenue_usd</code>, <code>latency_ms</code>: outcomes after assignment.</li>
+</ul>
+<p><strong>Simulation assumptions (not analyst findings):</strong> The simplified checkout modestly improves purchase probability but adds about 25 ms of mean latency. We intentionally create this tension to practice a real launch decision. Outcomes are randomly generated; observed estimates will differ from the simulator parameters.</p>
+<div id="3fce3fd2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:02.949246Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:02.949081Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:02.970680Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:02.970010Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate one row per eligible user. These are fake checkout sessions.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>user_id <span class="op">=</span> np.arange(N_USERS)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>treatment <span class="op">=</span> rng.binomial(<span class="dv">1</span>, <span class="fl">0.50</span>, size<span class="op">=</span>N_USERS)   <span class="co"># 1 = simplified checkout.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>mobile <span class="op">=</span> rng.binomial(<span class="dv">1</span>, <span class="fl">0.62</span>, size<span class="op">=</span>N_USERS)      <span class="co"># About 62% use phones.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>pre_activity <span class="op">=</span> rng.gamma(shape<span class="op">=</span><span class="fl">2.0</span>, scale<span class="op">=</span><span class="fl">2.0</span>, size<span class="op">=</span>N_USERS)  <span class="co"># Past-week activity.</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>prior_orders <span class="op">=</span> rng.poisson(<span class="fl">0.12</span> <span class="op">*</span> pre_activity)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>day <span class="op">=</span> rng.integers(<span class="dv">1</span>, <span class="dv">15</span>, size<span class="op">=</span>N_USERS)          <span class="co"># 14 days, for diagnostics.</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Some users fail to load their assigned UI. This is an outcome, not a filter.</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>load_probability <span class="op">=</span> <span class="fl">0.991</span> <span class="op">-</span> <span class="fl">0.012</span> <span class="op">*</span> treatment</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>loaded_ui <span class="op">=</span> rng.binomial(<span class="dv">1</span>, load_probability, size<span class="op">=</span>N_USERS)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># The real conversion probability is hidden from our A/B analyst.</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co"># These coefficients are used ONLY to produce synthetic outcomes.</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>base_logit <span class="op">=</span> <span class="op">-</span><span class="fl">2.27</span> <span class="op">+</span> <span class="fl">0.23</span> <span class="op">*</span> (pre_activity <span class="op">-</span> <span class="dv">4</span>) <span class="op">-</span> <span class="fl">0.30</span> <span class="op">*</span> mobile</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>actual_treatment_received <span class="op">=</span> treatment <span class="op">*</span> loaded_ui</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>purchase_logit <span class="op">=</span> base_logit <span class="op">+</span> actual_treatment_received <span class="op">*</span> (<span class="fl">0.19</span> <span class="op">+</span> <span class="fl">0.04</span> <span class="op">*</span> mobile)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>conversion_probability <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>purchase_logit))</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>purchase <span class="op">=</span> rng.binomial(<span class="dv">1</span>, conversion_probability, size<span class="op">=</span>N_USERS)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># A purchase generates an order value; a non-purchase has $0 revenue.</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>order_value <span class="op">=</span> rng.lognormal(mean<span class="op">=</span>np.log(<span class="dv">72</span>), sigma<span class="op">=</span><span class="fl">0.45</span>, size<span class="op">=</span>N_USERS)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>revenue_usd <span class="op">=</span> purchase <span class="op">*</span> order_value</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co"># All checkout-entry users have a checkout-load latency observation (before logging loss).</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>latency_ms <span class="op">=</span> rng.normal(<span class="dv">430</span> <span class="op">+</span> <span class="dv">25</span> <span class="op">*</span> treatment <span class="op">+</span> <span class="dv">30</span> <span class="op">*</span> mobile, <span class="dv">83</span>, size<span class="op">=</span>N_USERS)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>latency_ms <span class="op">=</span> np.clip(latency_ms, <span class="dv">100</span>, <span class="va">None</span>)  <span class="co"># Latency cannot be negative.</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>true_frame <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"user_id"</span>: user_id, <span class="st">"treatment"</span>: treatment, <span class="st">"mobile"</span>: mobile,</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pre_activity"</span>: pre_activity, <span class="st">"prior_orders"</span>: prior_orders,</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"day"</span>: day, <span class="st">"loaded_ui"</span>: loaded_ui, <span class="st">"purchase"</span>: purchase,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"revenue_usd"</span>: revenue_usd, <span class="st">"latency_ms"</span>: latency_ms,</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Users:"</span>, <span class="bu">len</span>(true_frame), <span class="st">"Columns:"</span>, <span class="bu">list</span>(true_frame.columns))</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(true_frame.head(<span class="dv">5</span>).<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Users: 48000 Columns: ['user_id', 'treatment', 'mobile', 'pre_activity', 'prior_orders', 'day', 'loaded_ui', 'purchase', 'revenue_usd', 'latency_ms']
+ user_id  treatment  mobile  pre_activity  prior_orders  day  loaded_ui  purchase  revenue_usd  latency_ms
+       0          1       0          4.71             0    5          1         0         0.00      462.31
+       1          0       1          8.98             1   11          1         1        44.04      561.53
+       2          1       1          3.82             0    6          0         0         0.00      611.14
+       3          1       0          2.77             0    5          1         0         0.00      457.80
+       4          0       0          7.83             1    8          1         0         0.00      483.33</code></pre>
+</div>
+</div>
+<p><a id="section-05"></a> ## 05 — Audit raw data before estimating an effect</p>
+<p>A production A/B test can fail because of bad logging—even if randomization was correct.</p>
+<p>For teaching, create two realistic defects in a copy of the clean dataset:</p>
+<ol type="1">
+<li><strong>Duplicate user rows</strong> (retries or duplicate events). Counting them would give some users extra weight.</li>
+<li><strong>Missing latency measurements</strong> (telemetry loss). Missing latency may bias the guardrail if it depends on treatment or device.</li>
+</ol>
+<p>Our analysis must keep exactly <strong>one row per randomized user</strong>. We will not fill missing latency with zero (that would make the site look artificially fast).</p>
+<div id="ddef0c24" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:02.971982Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:02.971858Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:02.989752Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:02.989110Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> true_frame.copy()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate 0.2% duplicate logging events, appended after the original rows.</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>extra <span class="op">=</span> raw.sample(frac<span class="op">=</span><span class="fl">0.002</span>, random_state<span class="op">=</span>SEED)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pd.concat([raw, extra], ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate about 0.3% randomly missing latency readings, for demonstration.</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>missing_idx <span class="op">=</span> rng.choice(<span class="bu">len</span>(raw), size<span class="op">=</span><span class="bu">int</span>(<span class="fl">0.003</span> <span class="op">*</span> <span class="bu">len</span>(raw)), replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>raw.loc[missing_idx, <span class="st">"latency_ms"</span>] <span class="op">=</span> np.nan</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Raw rows:"</span>, <span class="bu">len</span>(raw))</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Duplicate user IDs:"</span>, <span class="bu">int</span>(raw.user_id.duplicated().<span class="bu">sum</span>()))</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Missing values by column:</span><span class="ch">\n</span><span class="st">"</span>, raw.isna().<span class="bu">sum</span>().to_string())</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># The randomization ID is the unit of analysis.</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the first record per user; do not discard rows because they did not convert.</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> raw.drop_duplicates(subset<span class="op">=</span><span class="st">"user_id"</span>, keep<span class="op">=</span><span class="st">"first"</span>).copy()</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> df.user_id.is_unique</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(df) <span class="op">==</span> N_USERS</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> df.purchase.notna().<span class="bu">all</span>()</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(df.treatment.unique()) <span class="op">==</span> {<span class="dv">0</span>, <span class="dv">1</span>}</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">After deduplication:"</span>, <span class="bu">len</span>(df), <span class="st">"unique randomized users"</span>)</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Latency missing by group:"</span>)</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.groupby(<span class="st">"treatment"</span>).latency_ms.<span class="bu">apply</span>(<span class="kw">lambda</span> x: x.isna().mean()).rename(<span class="st">"missing_rate"</span>).to_string())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Raw rows: 48096
+Duplicate user IDs: 96
+Missing values by column:
+ user_id           0
+treatment         0
+mobile            0
+pre_activity      0
+prior_orders      0
+day               0
+loaded_ui         0
+purchase          0
+revenue_usd       0
+latency_ms      144
+
+After deduplication: 48000 unique randomized users
+Latency missing by group:
+treatment
+0    0.003061
+1    0.002899</code></pre>
+</div>
+</div>
+<p><a id="section-06"></a> ## 06 — Sample Ratio Mismatch (SRM)</p>
+<p><strong>Question:</strong> Did we really get roughly the intended 50% treatment / 50% control allocation?</p>
+<p>A 50/50 plan does not mean exact equality every time. Random differences are normal.</p>
+<p>A <strong>chi-square goodness-of-fit test</strong> asks whether the observed allocation is too surprising under the planned assignment probabilities.</p>
+<p>[ <sup>2=_{g}\frac{(O_g-E_g)</sup>2}{E_g} ]</p>
+<ul>
+<li><code>O</code> = observed users in a group.</li>
+<li><code>E</code> = expected users (here, total / 2).</li>
+<li>Very small p-value (for example, <code>p &lt; 0.001</code>) suggests an experiment-infrastructure problem. <strong>Stop and investigate</strong> before trusting lift estimates.</li>
+</ul>
+<p><strong>SRM checks assignment counts, not conversion outcomes.</strong> A clean SRM does not prove the full logging system is correct.</p>
+<div id="eaefef7f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:02.991015Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:02.990894Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:02.996127Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:02.995593Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> df.treatment.value_counts().reindex([<span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>observed <span class="op">=</span> counts.to_numpy()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>expected <span class="op">=</span> np.array([<span class="bu">len</span>(df) <span class="op">*</span> <span class="fl">0.5</span>, <span class="bu">len</span>(df) <span class="op">*</span> <span class="fl">0.5</span>])</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># From-scratch chi-square statistic.</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>chi2_by_hand <span class="op">=</span> np.<span class="bu">sum</span>((observed <span class="op">-</span> expected)<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> expected)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Package verification: returns a p-value for 1 degree of freedom.</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>srm_result <span class="op">=</span> chisquare(f_obs<span class="op">=</span>observed, f_exp<span class="op">=</span>expected)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>srm_p <span class="op">=</span> srm_result.pvalue</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Control / Treatment:"</span>, counts.to_dict())</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Chi-square by hand: </span><span class="sc">{</span>chi2_by_hand<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Chi-square from SciPy: </span><span class="sc">{</span>srm_result<span class="sc">.</span>statistic<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"SRM p-value: </span><span class="sc">{</span>srm_p<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"SRM flag:"</span>, <span class="st">"INVESTIGATE"</span> <span class="cf">if</span> srm_p <span class="op">&lt;</span> SRM_ALPHA <span class="cf">else</span> <span class="st">"No SRM signal"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Control / Treatment: {0: 23850, 1: 24150}
+Chi-square by hand: 1.8750
+Chi-square from SciPy: 1.8750
+SRM p-value: 0.1709
+SRM flag: No SRM signal</code></pre>
+</div>
+</div>
+<p><a id="section-07"></a> ## 07 — Check <strong>pre-treatment</strong> balance</p>
+<p>Randomization should balance measured user characteristics <strong>on average</strong>. Some random imbalance is expected.</p>
+<p><strong>Standardized Mean Difference (SMD)</strong> removes measurement units:</p>
+<p>[ SMD= ]</p>
+<p>A common rule of thumb is <code>|SMD| &lt; 0.1</code>, but this is not a formal proof of randomization.</p>
+<p>Only use <strong>pre-treatment covariates</strong> for balance checks. Comparing post-treatment purchase propensity or filtering on <code>loaded_ui</code> would change the meaning of the comparison.</p>
+<div id="29b9aee2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:02.997423Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:02.997304Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.004777Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.004159Z&quot;}}" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> smd(values_a, values_b):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Standardized treatment-control mean difference for a numeric variable."""</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    mean_diff <span class="op">=</span> np.mean(values_b) <span class="op">-</span> np.mean(values_a)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    pooled_sd <span class="op">=</span> np.sqrt((np.var(values_a, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">+</span> np.var(values_b, ddof<span class="op">=</span><span class="dv">1</span>)) <span class="op">/</span> <span class="dv">2</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mean_diff <span class="op">/</span> pooled_sd</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>balance_rows <span class="op">=</span> []</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> column <span class="kw">in</span> [<span class="st">"mobile"</span>, <span class="st">"pre_activity"</span>, <span class="st">"prior_orders"</span>]:</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    values_a <span class="op">=</span> df.loc[df.treatment <span class="op">==</span> <span class="dv">0</span>, column].to_numpy()</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    values_b <span class="op">=</span> df.loc[df.treatment <span class="op">==</span> <span class="dv">1</span>, column].to_numpy()</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    balance_rows.append({</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Pre-treatment variable"</span>: column,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Control mean"</span>: values_a.mean(),</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Treatment mean"</span>: values_b.mean(),</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"SMD"</span>: smd(values_a, values_b),</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>balance_table <span class="op">=</span> pd.DataFrame(balance_rows)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(balance_table.<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"All |SMD| below 0.1:"</span>, <span class="bu">bool</span>((balance_table.SMD.<span class="bu">abs</span>() <span class="op">&lt;</span> <span class="fl">0.1</span>).<span class="bu">all</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Pre-treatment variable  Control mean  Treatment mean    SMD
+                mobile        0.6174          0.6210 0.0074
+          pre_activity        4.0076          4.0099 0.0008
+          prior_orders        0.4813          0.4849 0.0047
+All |SMD| below 0.1: True</code></pre>
+</div>
+</div>
+<p><a id="section-08"></a> ## 08 — First look: conversion, revenue, and latency</p>
+<p>This is a <strong>descriptive</strong> summary: we have not yet calculated confidence intervals or tested a hypothesis.</p>
+<p><strong>Three denominators to remember:</strong></p>
+<ol type="1">
+<li>Conversion: <code>purchasers / all assigned checkout users</code>.</li>
+<li>Revenue per user: <code>total revenue / all assigned checkout users</code>.</li>
+<li>Average order value: <code>total revenue / purchasers only</code> (not the same estimand as revenue per user).</li>
+</ol>
+<p>Mean latency is computed from users with observed latency. We will later inspect latency missingness and tail behavior.</p>
+<div id="dd027d81" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.005936Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.005826Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.213166Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.212599Z&quot;}}" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> df.groupby(<span class="st">"treatment"</span>).agg(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    users<span class="op">=</span>(<span class="st">"user_id"</span>, <span class="st">"size"</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    purchasers<span class="op">=</span>(<span class="st">"purchase"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    conversion<span class="op">=</span>(<span class="st">"purchase"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    revenue_per_user<span class="op">=</span>(<span class="st">"revenue_usd"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    mean_latency_ms<span class="op">=</span>(<span class="st">"latency_ms"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    ui_loaded_rate<span class="op">=</span>(<span class="st">"loaded_ui"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>summary.index <span class="op">=</span> [<span class="st">"Control"</span>, <span class="st">"Treatment"</span>]</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary.<span class="bu">round</span>(<span class="dv">4</span>).to_string())</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.2</span>))</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>summary.conversion.mul(<span class="dv">100</span>).plot.bar(ax<span class="op">=</span>axes[<span class="dv">0</span>], title<span class="op">=</span><span class="st">"Purchase conversion (%)"</span>, rot<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>summary.revenue_per_user.plot.bar(ax<span class="op">=</span>axes[<span class="dv">1</span>], title<span class="op">=</span><span class="st">"Revenue per user ($)"</span>, rot<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>summary.mean_latency_ms.plot.bar(ax<span class="op">=</span>axes[<span class="dv">2</span>], title<span class="op">=</span><span class="st">"Checkout mean latency (ms)"</span>, rot<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           users  purchasers  conversion  revenue_per_user  mean_latency_ms  ui_loaded_rate
+Control    23850        2285      0.0958            7.5320         448.5347          0.9917
+Treatment  24150        2691      0.1114            8.9362         473.3520          0.9789</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-8-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-09"></a> ## 09 — Estimate the conversion effect <strong>from scratch</strong></p>
+<p><strong>Worked numerical example (small numbers first):</strong></p>
+<ul>
+<li>Control: 8 purchasers / 100 assigned users = <strong>8%</strong>.</li>
+<li>Treatment: 11 purchasers / 100 assigned users = <strong>11%</strong>.</li>
+<li>Absolute lift: <code>0.11 - 0.08 = 0.03 = +3 percentage points</code>.</li>
+<li>Relative lift: <code>0.03 / 0.08 = +37.5%</code>.</li>
+</ul>
+<p>For a large randomized sample, an <strong>unpooled standard error</strong> for the estimated difference is:</p>
+<p>[ SE()= ]</p>
+<p>The approximate 95% CI is <code>effect ± 1.96 × SE</code>. For the <em>hypothesis test of equal proportions</em>, we use a <strong>pooled</strong> standard error under the null hypothesis; this is why a test statistic and confidence interval can use slightly different variance estimates.</p>
+<div id="8a72d26a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.214385Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.214282Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.221089Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.220694Z&quot;}}" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Demonstrate the arithmetic on an easy miniature example.</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>mini_p0, mini_p1 <span class="op">=</span> <span class="dv">8</span> <span class="op">/</span> <span class="dv">100</span>, <span class="dv">11</span> <span class="op">/</span> <span class="dv">100</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>mini_abs <span class="op">=</span> mini_p1 <span class="op">-</span> mini_p0</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>mini_rel <span class="op">=</span> mini_abs <span class="op">/</span> mini_p0</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mini example: absolute = </span><span class="sc">{</span>mini_abs<span class="sc">:.1%}</span><span class="ss"> = </span><span class="sc">{</span>mini_abs <span class="op">*</span> <span class="dv">100</span><span class="sc">:.1f}</span><span class="ss">pp; relative = </span><span class="sc">{</span>mini_rel<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Now calculate the actual experiment's effect.</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>control <span class="op">=</span> df.loc[df.treatment <span class="op">==</span> <span class="dv">0</span>]</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>treated <span class="op">=</span> df.loc[df.treatment <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>n0, n1 <span class="op">=</span> <span class="bu">len</span>(control), <span class="bu">len</span>(treated)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>y0, y1 <span class="op">=</span> control.purchase.<span class="bu">sum</span>(), treated.purchase.<span class="bu">sum</span>()</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>p0, p1 <span class="op">=</span> y0 <span class="op">/</span> n0, y1 <span class="op">/</span> n1</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>conversion_effect <span class="op">=</span> p1 <span class="op">-</span> p0</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>conversion_relative_lift <span class="op">=</span> conversion_effect <span class="op">/</span> p0</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>se_unpooled <span class="op">=</span> np.sqrt(p0 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p0) <span class="op">/</span> n0 <span class="op">+</span> p1 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p1) <span class="op">/</span> n1)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>conversion_ci <span class="op">=</span> (</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    conversion_effect <span class="op">-</span> norm.ppf(<span class="fl">0.975</span>) <span class="op">*</span> se_unpooled,</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    conversion_effect <span class="op">+</span> norm.ppf(<span class="fl">0.975</span>) <span class="op">*</span> se_unpooled,</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Hypothesis test: H0 = p1 == p0; pool rates when estimating null variance.</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>p_pool <span class="op">=</span> (y0 <span class="op">+</span> y1) <span class="op">/</span> (n0 <span class="op">+</span> n1)</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>se_under_null <span class="op">=</span> np.sqrt(p_pool <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p_pool) <span class="op">*</span> (<span class="dv">1</span> <span class="op">/</span> n0 <span class="op">+</span> <span class="dv">1</span> <span class="op">/</span> n1))</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>z_stat <span class="op">=</span> conversion_effect <span class="op">/</span> se_under_null</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>conversion_p_value <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> norm.sf(<span class="bu">abs</span>(z_stat))</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Control conversion: </span><span class="sc">{</span>p0<span class="sc">:.2%}</span><span class="ss"> (</span><span class="sc">{</span>y0<span class="sc">:,}</span><span class="ss">/</span><span class="sc">{</span>n0<span class="sc">:,}</span><span class="ss">)"</span>)</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Treatment conversion: </span><span class="sc">{</span>p1<span class="sc">:.2%}</span><span class="ss"> (</span><span class="sc">{</span>y1<span class="sc">:,}</span><span class="ss">/</span><span class="sc">{</span>n1<span class="sc">:,}</span><span class="ss">)"</span>)</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Absolute lift: </span><span class="sc">{</span>conversion_effect <span class="op">*</span> <span class="dv">100</span><span class="sc">:.3f}</span><span class="ss"> percentage points"</span>)</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Relative lift: </span><span class="sc">{</span>conversion_relative_lift<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"95% CI of absolute lift (pp): (</span><span class="sc">{</span>conversion_ci[<span class="dv">0</span>]<span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">, </span><span class="sc">{</span>conversion_ci[<span class="dv">1</span>]<span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">)"</span>)</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Pooled two-sided z: </span><span class="sc">{</span>z_stat<span class="sc">:.3f}</span><span class="ss">, p-value: </span><span class="sc">{</span>conversion_p_value<span class="sc">:.6f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Mini example: absolute = 3.0% = 3.0pp; relative = 37.5%
+Control conversion: 9.58% (2,285/23,850)
+Treatment conversion: 11.14% (2,691/24,150)
+Absolute lift: 1.562 percentage points
+Relative lift: 16.3%
+95% CI of absolute lift (pp): (1.017, 2.107)
+Pooled two-sided z: 5.614, p-value: 0.000000</code></pre>
+</div>
+</div>
+<p><a id="section-10"></a> ## 10 — Verify with <strong>statsmodels</strong> (no hidden different method)</p>
+<p>This step checks the same two-proportion z-test using a library.</p>
+<p><code>proportions_ztest(count, nobs)</code> expects <strong>success counts</strong> and <strong>group sizes</strong>. For a control/treatment comparison we pass arrays in the same order and set <code>alternative='two-sided'</code>.</p>
+<p>To estimate the individual arm rates, use a <strong>Wilson confidence interval</strong>. These are intervals for each arm separately, <em>not</em> the confidence interval for the treatment-control difference.</p>
+<div id="f0d09d11" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.222376Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.222275Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.225837Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.225428Z&quot;}}" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exactly the same pooled two-proportion test via a package.</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>z_pkg, p_pkg <span class="op">=</span> proportions_ztest(count<span class="op">=</span>[y1, y0], nobs<span class="op">=</span>[n1, n0], alternative<span class="op">=</span><span class="st">"two-sided"</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(z_stat, z_pkg)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(conversion_p_value, p_pkg)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>wilson_control <span class="op">=</span> proportion_confint(y0, n0, alpha<span class="op">=</span><span class="fl">0.05</span>, method<span class="op">=</span><span class="st">"wilson"</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>wilson_treatment <span class="op">=</span> proportion_confint(y1, n1, alpha<span class="op">=</span><span class="fl">0.05</span>, method<span class="op">=</span><span class="st">"wilson"</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"NumPy: z=</span><span class="sc">{</span>z_stat<span class="sc">:.5f}</span><span class="ss">, p=</span><span class="sc">{</span>conversion_p_value<span class="sc">:.7f}</span><span class="ss">"</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"statsmodels: z=</span><span class="sc">{</span>z_pkg<span class="sc">:.5f}</span><span class="ss">, p=</span><span class="sc">{</span>p_pkg<span class="sc">:.7f}</span><span class="ss">"</span>)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Wilson CI (control rate): </span><span class="sc">{</span>wilson_control<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Wilson CI (treatment rate): </span><span class="sc">{</span>wilson_treatment<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>NumPy: z=5.61370, p=0.0000000
+statsmodels: z=5.61370, p=0.0000000
+Wilson CI (control rate): (0.09213658574425469, 0.09960785368771675)
+Wilson CI (treatment rate): (0.10752163537948162, 0.11545910530323283)</code></pre>
+</div>
+</div>
+<p><a id="section-11"></a> ## 11 — Interpret confidence intervals and p-values correctly</p>
+<p><strong>A p-value is not:</strong></p>
+<ul>
+<li>The probability that the null hypothesis is true.</li>
+<li>The probability that this result will repeat.</li>
+<li>Proof that an effect is commercially important.</li>
+</ul>
+<p><strong>Correct interpretation:</strong> Under the null and the assumptions of the test, a p-value is the probability of a test statistic at least as extreme as the observed one.</p>
+<p><strong>95% confidence interval:</strong> If we repeated the entire random experiment and the interval-construction procedure many times, approximately 95% of such intervals would cover the true effect. It is <strong>not</strong> a 95% probability statement about a fixed realized interval in frequentist inference.</p>
+<p><strong>Significance vs.&nbsp;practical importance:</strong> Even a 0.1pp lift can become significant with enough users. The business must decide whether that improvement justifies cost and potential harm. This is why MDE and guardrail limits were specified before outcomes were inspected.</p>
+<div id="acb6dbe7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.226882Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.226720Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.281315Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.280683Z&quot;}}" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">2.5</span>))</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>point <span class="op">=</span> conversion_effect <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>low <span class="op">=</span> conversion_ci[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>high <span class="op">=</span> conversion_ci[<span class="dv">1</span>] <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>ax.errorbar([point], [<span class="dv">0</span>], xerr<span class="op">=</span>[[point <span class="op">-</span> low], [high <span class="op">-</span> point]], fmt<span class="op">=</span><span class="st">"o"</span>, capsize<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>ax.set_yticks([<span class="dv">0</span>], labels<span class="op">=</span>[<span class="st">"Purchase conversion"</span>])</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Treatment - control (percentage points)"</span>,</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>       title<span class="op">=</span><span class="st">"Primary metric: effect estimate and 95</span><span class="sc">% c</span><span class="st">onfidence interval"</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="op">-</span><span class="fl">0.7</span>, <span class="fl">0.7</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-12"></a> ## 12 — Translate the conversion lift into business terms</p>
+<p><strong>Example calculation:</strong> If conversion increases by +1.5pp, then for every <strong>10,000</strong> eligible checkout users, the estimated incremental purchase count is:</p>
+<p>[ 10{,}000 = 150 ]</p>
+<p>This is an estimated <em>incremental count</em>, not a promise that each additional purchase is profitable. We assume a <strong>hypothetical $25 contribution margin per incremental order</strong> only to illustrate business scale. We are not estimating profit from actual payment or supply-chain data.</p>
+<div id="c8b90d8a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.282540Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.282418Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.285921Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.285356Z&quot;}}" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>eligible_checkouts_per_day <span class="op">=</span> <span class="dv">10_000</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>margin_per_incremental_purchase <span class="op">=</span> <span class="fl">25.0</span>  <span class="co"># Hypothetical contribution margin; not observed data.</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>extra_orders_per_day <span class="op">=</span> conversion_effect <span class="op">*</span> eligible_checkouts_per_day</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>extra_orders_ci <span class="op">=</span> (conversion_ci[<span class="dv">0</span>] <span class="op">*</span> eligible_checkouts_per_day,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>                   conversion_ci[<span class="dv">1</span>] <span class="op">*</span> eligible_checkouts_per_day)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>illustrative_margin_per_day <span class="op">=</span> extra_orders_per_day <span class="op">*</span> margin_per_incremental_purchase</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimated extra purchases per </span><span class="sc">{</span>eligible_checkouts_per_day<span class="sc">:,}</span><span class="ss"> checkout entries: </span><span class="sc">{</span>extra_orders_per_day<span class="sc">:.0f}</span><span class="ss">"</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"95% CI in extra purchases: (</span><span class="sc">{</span>extra_orders_ci[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>extra_orders_ci[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss">)"</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Illustrative contribution margin/day, before added costs: $</span><span class="sc">{</span>illustrative_margin_per_day<span class="sc">:,.0f}</span><span class="ss">"</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Caution: latency/operational costs and downstream effects are NOT included."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Estimated extra purchases per 10,000 checkout entries: 156
+95% CI in extra purchases: (102, 211)
+Illustrative contribution margin/day, before added costs: $3,905
+Caution: latency/operational costs and downstream effects are NOT included.</code></pre>
+</div>
+</div>
+<p><a id="section-13"></a> ## 13 — User-level bootstrap: a second uncertainty estimate</p>
+<p>The <strong>bootstrap</strong> resamples independent users with replacement. We repeatedly compute the treatment-control difference to see how the estimate varies due to sampling noise.</p>
+<p><strong>Critical detail:</strong> Resample <strong>within each assigned group</strong>. Do not treat multiple events by the same user as independent users. We have one row per user, so the calculation is simple.</p>
+<p>Bootstrap CI and normal-approximation CI do not have to match exactly. The bootstrap provides a useful cross-check, not a guarantee that underlying experiment assumptions hold.</p>
+<div id="9d995f0f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.287012Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.286906Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.496895Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.496332Z&quot;}}" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>bootstrap_rng <span class="op">=</span> np.random.default_rng(<span class="dv">123</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>y_a <span class="op">=</span> control.purchase.to_numpy()</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>y_b <span class="op">=</span> treated.purchase.to_numpy()</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>boot_effects <span class="op">=</span> []</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">450</span>):</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Resample control and treatment users independently, with replacement.</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    sample_a <span class="op">=</span> bootstrap_rng.choice(y_a, size<span class="op">=</span><span class="bu">len</span>(y_a), replace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    sample_b <span class="op">=</span> bootstrap_rng.choice(y_b, size<span class="op">=</span><span class="bu">len</span>(y_b), replace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    boot_effects.append(sample_b.mean() <span class="op">-</span> sample_a.mean())</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>boot_effects <span class="op">=</span> np.array(boot_effects)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>bootstrap_ci <span class="op">=</span> <span class="bu">tuple</span>(np.quantile(boot_effects, [<span class="fl">0.025</span>, <span class="fl">0.975</span>]))</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Normal 95% CI (pp):"</span>, np.<span class="bu">round</span>(np.array(conversion_ci) <span class="op">*</span> <span class="dv">100</span>, <span class="dv">3</span>))</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Bootstrap 95% CI (pp):"</span>, np.<span class="bu">round</span>(np.array(bootstrap_ci) <span class="op">*</span> <span class="dv">100</span>, <span class="dv">3</span>))</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.5</span>))</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>ax.hist(boot_effects <span class="op">*</span> <span class="dv">100</span>, bins<span class="op">=</span><span class="dv">28</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>ax.axvline(conversion_effect <span class="op">*</span> <span class="dv">100</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"Observed effect"</span>)</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Bootstrap conversion lift (percentage points)"</span>, ylabel<span class="op">=</span><span class="st">"Replicates"</span>,</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>       title<span class="op">=</span><span class="st">"Bootstrap distribution of checkout conversion lift"</span>)</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Normal 95% CI (pp): [1.017 2.107]
+Bootstrap 95% CI (pp): [1.042 2.124]</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-13-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-14"></a> ## 14 — CUPED: reduce variance using <strong>pre-experiment</strong> behavior</p>
+<p><strong>CUPED</strong> stands for <em>Controlled-experiment Using Pre-Experiment Data</em>.</p>
+<p>Some people are already more likely to purchase because they were active customers before the test. Their past activity can help explain some outcome variation.</p>
+<p>For a pre-treatment measurement (X), define:</p>
+<p>[ Y_{adj}=Y-(X-X), = ]</p>
+<p><code>Y</code> = conversion (<code>0</code> or <code>1</code>), <code>X</code> = pre-experiment activity. The centering (X-X) keeps the grand mean centered (the adjusted difference may change slightly if the groups have different random covariate means).</p>
+<p><strong>Concrete numerical example</strong> (pretend <code>theta = 0.02</code>, overall mean past activity = 4):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>User</th>
+<th style="text-align: right;">Purchase Y</th>
+<th style="text-align: right;">Previous activity X</th>
+<th style="text-align: right;"><code>X - 4</code></th>
+<th style="text-align: right;"><code>Y_adj = Y - 0.02*(X-4)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+2</td>
+<td style="text-align: right;">0.96</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">0.04</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
+<p>CUPED-adjusted values are <strong>not probabilities</strong>. They are adjusted numerical outcomes used to estimate an effect with lower variance.</p>
+<p><strong>Never use</strong> treatment-affected values (e.g., clicks on the new checkout page) as a CUPED covariate.</p>
+<div id="60ef0900" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.498157Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.498033Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.502414Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.501835Z&quot;}}" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>mini_y <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>])</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>mini_x <span class="op">=</span> np.array([<span class="fl">6.0</span>, <span class="fl">2.0</span>, <span class="fl">4.0</span>])</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>mini_theta <span class="op">=</span> <span class="fl">0.02</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>mini_adjusted <span class="op">=</span> mini_y <span class="op">-</span> mini_theta <span class="op">*</span> (mini_x <span class="op">-</span> <span class="fl">4.0</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Y"</span>: mini_y.astype(<span class="bu">int</span>), <span class="st">"X_before"</span>: mini_x.astype(<span class="bu">int</span>),</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"X_minus_4"</span>: mini_x <span class="op">-</span> <span class="dv">4</span>, <span class="st">"CUPED_Y"</span>: mini_adjusted</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>}).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> Y  X_before  X_minus_4  CUPED_Y
+ 1         6        2.0     0.96
+ 0         2       -2.0     0.04
+ 1         4        0.0     1.00</code></pre>
+</div>
+</div>
+<p><a id="section-15"></a> ## 15 — Apply CUPED to checkout conversion</p>
+<p>We estimate <code>theta</code> from the pooled sample using <code>pre_activity</code> measured <strong>before randomization</strong>. CUPED does not turn the A/B test into a prediction-model project; it is a variance-reduction technique for randomized experiments.</p>
+<p>We compare the <strong>raw</strong> treatment effect and the <strong>CUPED-adjusted</strong> treatment effect, together with their uncertainty. Their point estimates can differ slightly because randomization need not produce perfectly equal means of pre-activity.</p>
+<p><strong>What should improve?</strong> Ideally, a narrower confidence interval. CUPED will offer little help if past activity is weakly correlated with conversion.</p>
+<div id="a1defa75" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.503507Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.503415Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.566140Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.565541Z&quot;}}" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>x_pre <span class="op">=</span> df.pre_activity.to_numpy().astype(<span class="bu">float</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>y_purchase <span class="op">=</span> df.purchase.to_numpy().astype(<span class="bu">float</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>group <span class="op">=</span> df.treatment.to_numpy()</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> np.cov(y_purchase, x_pre, ddof<span class="op">=</span><span class="dv">1</span>)[<span class="dv">0</span>, <span class="dv">1</span>] <span class="op">/</span> np.var(x_pre, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>y_cuped <span class="op">=</span> y_purchase <span class="op">-</span> theta <span class="op">*</span> (x_pre <span class="op">-</span> x_pre.mean())</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"cuped_purchase"</span>] <span class="op">=</span> y_cuped</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Mean difference and its standard error for user-level data.</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> difference_and_se(values, assigned):</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> values[assigned <span class="op">==</span> <span class="dv">0</span>]</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> values[assigned <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    effect <span class="op">=</span> b.mean() <span class="op">-</span> a.mean()</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>    se <span class="op">=</span> np.sqrt(a.var(ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> <span class="bu">len</span>(a) <span class="op">+</span> b.var(ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> <span class="bu">len</span>(b))</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> effect, se</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>cuped_effect, cuped_se <span class="op">=</span> difference_and_se(y_cuped, group)</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>cuped_ci <span class="op">=</span> (cuped_effect <span class="op">-</span> z_alpha <span class="op">*</span> cuped_se, cuped_effect <span class="op">+</span> z_alpha <span class="op">*</span> cuped_se)</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>raw_effect, raw_se <span class="op">=</span> difference_and_se(y_purchase, group)</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>variance_reduction <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> np.var(y_cuped, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.var(y_purchase, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CUPED theta: </span><span class="sc">{</span>theta<span class="sc">:.5f}</span><span class="ss">"</span>)</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Variance reduction: </span><span class="sc">{</span>variance_reduction<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Raw effect (pp): </span><span class="sc">{</span>raw_effect<span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">  SE: </span><span class="sc">{</span>raw_se<span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">pp"</span>)</span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CUPED effect (pp): </span><span class="sc">{</span>cuped_effect<span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">  SE: </span><span class="sc">{</span>cuped_se<span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">pp"</span>)</span>
+<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Raw CI: </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">round</span>(np.array(conversion_ci)<span class="op">*</span><span class="dv">100</span>, <span class="dv">3</span>)<span class="sc">}</span><span class="ss"> pp"</span>)</span>
+<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CUPED CI: </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">round</span>(np.array(cuped_ci)<span class="op">*</span><span class="dv">100</span>, <span class="dv">3</span>)<span class="sc">}</span><span class="ss"> pp"</span>)</span>
+<span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">3</span>))</span>
+<span id="cb26-30"><a href="#cb26-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, (label, estimate, ci) <span class="kw">in</span> <span class="bu">enumerate</span>([</span>
+<span id="cb26-31"><a href="#cb26-31" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Raw"</span>, conversion_effect, conversion_ci),</span>
+<span id="cb26-32"><a href="#cb26-32" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"CUPED"</span>, cuped_effect, cuped_ci)</span>
+<span id="cb26-33"><a href="#cb26-33" aria-hidden="true" tabindex="-1"></a>]):</span>
+<span id="cb26-34"><a href="#cb26-34" aria-hidden="true" tabindex="-1"></a>    ax.errorbar(estimate <span class="op">*</span> <span class="dv">100</span>, i,</span>
+<span id="cb26-35"><a href="#cb26-35" aria-hidden="true" tabindex="-1"></a>                xerr<span class="op">=</span>[[<span class="dv">100</span><span class="op">*</span>(estimate<span class="op">-</span>ci[<span class="dv">0</span>])], [<span class="dv">100</span><span class="op">*</span>(ci[<span class="dv">1</span>]<span class="op">-</span>estimate)]],</span>
+<span id="cb26-36"><a href="#cb26-36" aria-hidden="true" tabindex="-1"></a>                fmt<span class="op">=</span><span class="st">"o"</span>, capsize<span class="op">=</span><span class="dv">5</span>, label<span class="op">=</span>label)</span>
+<span id="cb26-37"><a href="#cb26-37" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb26-38"><a href="#cb26-38" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(yticks<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>], yticklabels<span class="op">=</span>[<span class="st">"Raw"</span>, <span class="st">"CUPED"</span>],</span>
+<span id="cb26-39"><a href="#cb26-39" aria-hidden="true" tabindex="-1"></a>       xlabel<span class="op">=</span><span class="st">"Effect (percentage points)"</span>, title<span class="op">=</span><span class="st">"CUPED vs. unadjusted 95% CI"</span>)</span>
+<span id="cb26-40"><a href="#cb26-40" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb26-41"><a href="#cb26-41" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>CUPED theta: 0.02687
+Variance reduction: 6.3%
+Raw effect (pp): 1.562  SE: 0.278pp
+CUPED effect (pp): 1.556  SE: 0.269pp
+Raw CI: [1.017 2.107] pp
+CUPED CI: [1.028 2.083] pp</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-15-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-16"></a> ## 16 — Revenue per user vs.&nbsp;AOV (a common analytical mistake)</p>
+<p><strong>Revenue per assigned user (RPU)</strong> has a fixed denominator and is directly useful as a randomized business outcome:</p>
+<p>[ RPU= ]</p>
+<p><strong>Average order value (AOV)</strong> conditions on users <strong>who purchased</strong>:</p>
+<p>[ AOV= ]</p>
+<p>Purchasing happens <em>after</em> assignment. Treatment can change <strong>who purchases</strong>, so a comparison of AOV between groups is a comparison of different selected populations. It is <strong>not</strong> generally a causal treatment effect on order value.</p>
+<p><strong>Worked example:</strong> Control: 10 buyers among 100 users, each $100 → <code>RPU = $10, AOV = $100</code>. Treatment: 15 buyers among 100 users, each $90 → <code>RPU = $13.50, AOV = $90</code>. AOV falls, but revenue per user rises.</p>
+<p>For the <strong>revenue guardrail</strong>, we estimate the mean RPU difference and a <strong>one-sided lower 95% confidence bound</strong>.</p>
+<div id="46f159cf" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.567314Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.567159Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.572294Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.571742Z&quot;}}" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mini demonstration of why denominators matter.</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mini control: RPU=$</span><span class="sc">{</span><span class="dv">10</span><span class="op">*</span><span class="dv">100</span><span class="op">/</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">; AOV=$100"</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mini treatment: RPU=$</span><span class="sc">{</span><span class="dv">15</span><span class="op">*</span><span class="dv">90</span><span class="op">/</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">; AOV=$90"</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>r0 <span class="op">=</span> control.revenue_usd.to_numpy()</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>r1 <span class="op">=</span> treated.revenue_usd.to_numpy()</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>revenue_effect <span class="op">=</span> r1.mean() <span class="op">-</span> r0.mean()</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>revenue_se <span class="op">=</span> np.sqrt(r0.var(ddof<span class="op">=</span><span class="dv">1</span>)<span class="op">/</span><span class="bu">len</span>(r0) <span class="op">+</span> r1.var(ddof<span class="op">=</span><span class="dv">1</span>)<span class="op">/</span><span class="bu">len</span>(r1))</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>revenue_ci <span class="op">=</span> (revenue_effect <span class="op">-</span> z_alpha <span class="op">*</span> revenue_se,</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>              revenue_effect <span class="op">+</span> z_alpha <span class="op">*</span> revenue_se)</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>revenue_lower_onesided <span class="op">=</span> revenue_effect <span class="op">-</span> norm.ppf(<span class="fl">0.95</span>) <span class="op">*</span> revenue_se</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RPU A: $</span><span class="sc">{</span>r0<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss">; RPU B: $</span><span class="sc">{</span>r1<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RPU effect: $</span><span class="sc">{</span>revenue_effect<span class="sc">:.2f}</span><span class="ss">; 95% two-sided CI: </span><span class="sc">{</span><span class="bu">tuple</span>(np.<span class="bu">round</span>(revenue_ci, <span class="dv">2</span>))<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RPU one-sided 95% lower bound: $</span><span class="sc">{</span>revenue_lower_onesided<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Guardrail requires lower bound &gt; $</span><span class="sc">{</span>REVENUE_MARGIN_USD<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Revenue guardrail:"</span>, <span class="st">"PASS"</span> <span class="cf">if</span> revenue_lower_onesided <span class="op">&gt;</span> REVENUE_MARGIN_USD <span class="cf">else</span> <span class="st">"FAIL/INCONCLUSIVE"</span>)</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a><span class="co"># For diagnosis only: descriptive AOV in each randomized group.</span></span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Observed AOV: control=$</span><span class="sc">{</span>r0[y_a <span class="op">==</span> <span class="dv">1</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss">, treatment=$</span><span class="sc">{</span>r1[y_b <span class="op">==</span> <span class="dv">1</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Mini control: RPU=$10.00; AOV=$100
+Mini treatment: RPU=$13.50; AOV=$90
+RPU A: $7.53; RPU B: $8.94
+RPU effect: $1.40; 95% two-sided CI: (np.float64(0.92), np.float64(1.89))
+RPU one-sided 95% lower bound: $1.00
+Guardrail requires lower bound &gt; $-0.50
+Revenue guardrail: PASS
+Observed AOV: control=$78.62, treatment=$80.20</code></pre>
+</div>
+</div>
+<p><a id="section-17"></a> ## 17 — Latency: guardrails are different from superiority tests</p>
+<p>Suppose Treatment increases conversion but makes checkout slower.</p>
+<p>We predeclared a <strong>maximum acceptable increase of 20 milliseconds</strong> in the group-average latency.</p>
+<p>[ _{latency}=L_B-L_A ]</p>
+<p>To <em>establish that the harm is sufficiently small</em>, we require:</p>
+<p>[ _{\text{one-sided 95% upper bound}} &lt; 20 ]</p>
+<p>This is stronger than checking whether the estimated increase is below 20 ms. It accounts for uncertainty.</p>
+<ul>
+<li><code>upper bound &lt; 20 ms</code> → <strong>pass</strong>.</li>
+<li><code>upper bound &gt;= 20 ms</code> → <strong>fail or not sufficiently demonstrated</strong>.</li>
+</ul>
+<p>A two-sided test that latency differs from zero answers a different question. It is <strong>not</strong> the launch guardrail test.</p>
+<div id="6a0fa43b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.573321Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.573159Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.761881Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.761120Z&quot;}}" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>l0 <span class="op">=</span> control.latency_ms.dropna().to_numpy()</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>l1 <span class="op">=</span> treated.latency_ms.dropna().to_numpy()</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>latency_effect <span class="op">=</span> l1.mean() <span class="op">-</span> l0.mean()</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>latency_se <span class="op">=</span> np.sqrt(l0.var(ddof<span class="op">=</span><span class="dv">1</span>)<span class="op">/</span><span class="bu">len</span>(l0) <span class="op">+</span> l1.var(ddof<span class="op">=</span><span class="dv">1</span>)<span class="op">/</span><span class="bu">len</span>(l1))</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>latency_ci <span class="op">=</span> (latency_effect <span class="op">-</span> z_alpha<span class="op">*</span>latency_se,</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>              latency_effect <span class="op">+</span> z_alpha<span class="op">*</span>latency_se)</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>latency_upper_onesided <span class="op">=</span> latency_effect <span class="op">+</span> norm.ppf(<span class="fl">0.95</span>)<span class="op">*</span>latency_se</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mean latency A=</span><span class="sc">{</span>l0<span class="sc">.</span>mean()<span class="sc">:.1f}</span><span class="ss">ms, B=</span><span class="sc">{</span>l1<span class="sc">.</span>mean()<span class="sc">:.1f}</span><span class="ss">ms"</span>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Effect B - A=</span><span class="sc">{</span>latency_effect<span class="sc">:+.2f}</span><span class="ss">ms"</span>)</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Two-sided 95% CI=</span><span class="sc">{</span><span class="bu">tuple</span>(np.<span class="bu">round</span>(latency_ci, <span class="dv">2</span>))<span class="sc">}</span><span class="ss">ms"</span>)</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"One-sided 95% upper bound=</span><span class="sc">{</span>latency_upper_onesided<span class="sc">:.2f}</span><span class="ss">ms"</span>)</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Pre-declared maximum acceptable increase=</span><span class="sc">{</span>LATENCY_MARGIN_MS<span class="sc">}</span><span class="ss">ms"</span>)</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Latency guardrail:"</span>, <span class="st">"PASS"</span> <span class="cf">if</span> latency_upper_onesided <span class="op">&lt;</span> LATENCY_MARGIN_MS <span class="cf">else</span> <span class="st">"FAIL/INCONCLUSIVE"</span>)</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">2.5</span>))</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>ax.errorbar([latency_effect], [<span class="dv">0</span>],</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>            xerr<span class="op">=</span>[[latency_effect <span class="op">-</span> latency_ci[<span class="dv">0</span>]], [latency_ci[<span class="dv">1</span>] <span class="op">-</span> latency_effect]],</span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">=</span><span class="st">"o"</span>, capsize<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>ax.axvline(LATENCY_MARGIN_MS, color<span class="op">=</span><span class="st">"red"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Max allowed +20ms"</span>)</span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(yticks<span class="op">=</span>[<span class="dv">0</span>], yticklabels<span class="op">=</span>[<span class="st">"Latency"</span>] , xlabel<span class="op">=</span><span class="st">"Treatment - control (ms)"</span>,</span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>       title<span class="op">=</span><span class="st">"Latency impact and 95% two-sided CI"</span>)</span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Mean latency A=448.5ms, B=473.4ms
+Effect B - A=+24.82ms
+Two-sided 95% CI=(np.float64(23.31), np.float64(26.33))ms
+One-sided 95% upper bound=26.09ms
+Pre-declared maximum acceptable increase=20ms
+Latency guardrail: FAIL/INCONCLUSIVE</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-17-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-18"></a> ## 18 — Investigate p95 latency and missing measurements</p>
+<p>Mean latency can hide slow experiences for the worst-affected users. The <strong>95th percentile</strong> (<code>p95</code>) is the latency at or below which approximately 95% of measurements lie.</p>
+<p>We report p95 latency as an <strong>exploratory diagnostic</strong>, not a new retroactive launch criterion. Tail latency and the mean are different metrics. If p95 is important for the product, predeclare its decision threshold for the next experiment.</p>
+<p><strong>Missing measurements matter:</strong> Our simulator removes a small number of latency readings at random. In a real test, missingness might be higher for slow page loads, which could bias our observed mean downward. Check missingness separately by group; consider instrumentation review if treatment changes it.</p>
+<div id="81853c3e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.763232Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.763068Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.775048Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.774409Z&quot;}}" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>latency_table <span class="op">=</span> df.groupby(<span class="st">"treatment"</span>).agg(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    observed_latency<span class="op">=</span>(<span class="st">"latency_ms"</span>, <span class="st">"count"</span>),</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    missing_latency<span class="op">=</span>(<span class="st">"latency_ms"</span>, <span class="kw">lambda</span> s: s.isna().<span class="bu">sum</span>()),</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    missing_share<span class="op">=</span>(<span class="st">"latency_ms"</span>, <span class="kw">lambda</span> s: s.isna().mean()),</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    mean_ms<span class="op">=</span>(<span class="st">"latency_ms"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    p95_ms<span class="op">=</span>(<span class="st">"latency_ms"</span>, <span class="kw">lambda</span> s: s.quantile(<span class="fl">0.95</span>)),</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>latency_table.index <span class="op">=</span> [<span class="st">"Control"</span>, <span class="st">"Treatment"</span>]</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(latency_table.<span class="bu">round</span>(<span class="dv">3</span>).to_string())</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exploratory p95 difference: </span><span class="sc">{</span>np<span class="sc">.</span>quantile(l1, <span class="fl">0.95</span>)<span class="op">-</span>np<span class="sc">.</span>quantile(l0, <span class="fl">0.95</span>)<span class="sc">:+.1f}</span><span class="ss"> ms"</span>)</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Interpretation: a p95 check is useful for diagnosis but was not predeclared as a guardrail."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           observed_latency  missing_latency  missing_share  mean_ms   p95_ms
+Control               23777               73          0.003  448.535  586.683
+Treatment             24080               70          0.003  473.352  612.412
+Exploratory p95 difference: +25.7 ms
+Interpretation: a p95 check is useful for diagnosis but was not predeclared as a guardrail.</code></pre>
+</div>
+</div>
+<p><a id="section-19"></a> ## 19 — Segment analysis: mobile vs.&nbsp;desktop</p>
+<p><strong>Question:</strong> Does the treatment work differently on mobile and desktop?</p>
+<p>Because <code>mobile</code> was measured <strong>before randomization</strong>, stratifying by mobile is a sensible diagnostic. But subgroup analysis has less power and creates more chances of finding surprising effects.</p>
+<p>For each segment, estimate:</p>
+<p>[ <em>{s}=p</em>{B,s}-p_{A,s} ]</p>
+<p><strong>Important:</strong> A significant effect on mobile and a nonsignificant effect on desktop <strong>do not</strong> by themselves prove the mobile effect is larger. To test that claim, we need an <strong>interaction / difference-in-differences of subgroup effects</strong>.</p>
+<div id="5b9dd2e0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.776219Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.776071Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.847933Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.847322Z&quot;}}" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>segment_rows <span class="op">=</span> []</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mobile_value, segment_name <span class="kw">in</span> [(<span class="dv">0</span>, <span class="st">"Desktop"</span>), (<span class="dv">1</span>, <span class="st">"Mobile"</span>)]:</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    part <span class="op">=</span> df.loc[df.mobile <span class="op">==</span> mobile_value]</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> part.loc[part.treatment <span class="op">==</span> <span class="dv">0</span>, <span class="st">"purchase"</span>].to_numpy()</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> part.loc[part.treatment <span class="op">==</span> <span class="dv">1</span>, <span class="st">"purchase"</span>].to_numpy()</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    effect <span class="op">=</span> b.mean() <span class="op">-</span> a.mean()</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    se <span class="op">=</span> np.sqrt(a.mean()<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>a.mean())<span class="op">/</span><span class="bu">len</span>(a) <span class="op">+</span> b.mean()<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>b.mean())<span class="op">/</span><span class="bu">len</span>(b))</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    pooled <span class="op">=</span> (a.<span class="bu">sum</span>()<span class="op">+</span>b.<span class="bu">sum</span>())<span class="op">/</span>(<span class="bu">len</span>(a)<span class="op">+</span><span class="bu">len</span>(b))</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    se_null <span class="op">=</span> np.sqrt(pooled<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>pooled)<span class="op">*</span>(<span class="dv">1</span><span class="op">/</span><span class="bu">len</span>(a)<span class="op">+</span><span class="dv">1</span><span class="op">/</span><span class="bu">len</span>(b)))</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    p_value <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> norm.sf(<span class="bu">abs</span>(effect<span class="op">/</span>se_null))</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    segment_rows.append({<span class="st">"Segment"</span>: segment_name, <span class="st">"n_control"</span>: <span class="bu">len</span>(a), <span class="st">"n_treatment"</span>: <span class="bu">len</span>(b),</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"Rate A"</span>: a.mean(), <span class="st">"Rate B"</span>: b.mean(), <span class="st">"Effect"</span>: effect,</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"SE"</span>: se, <span class="st">"p_value"</span>: p_value})</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>segments <span class="op">=</span> pd.DataFrame(segment_rows)</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(segments.assign(</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>{<span class="st">"Rate A"</span>: segments[<span class="st">"Rate A"</span>].<span class="bu">map</span>(<span class="kw">lambda</span> x:<span class="ss">f"</span><span class="sc">{</span>x<span class="sc">:.2%}</span><span class="ss">"</span>),</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>       <span class="st">"Rate B"</span>: segments[<span class="st">"Rate B"</span>].<span class="bu">map</span>(<span class="kw">lambda</span> x:<span class="ss">f"</span><span class="sc">{</span>x<span class="sc">:.2%}</span><span class="ss">"</span>),</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>       <span class="st">"Effect"</span>: segments[<span class="st">"Effect"</span>].<span class="bu">map</span>(<span class="kw">lambda</span> x:<span class="ss">f"</span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>x<span class="sc">:+.2f}</span><span class="ss"> pp"</span>),</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>       <span class="st">"p_value"</span>: segments[<span class="st">"p_value"</span>].<span class="bu">map</span>(<span class="kw">lambda</span> x:<span class="ss">f"</span><span class="sc">{</span>x<span class="sc">:.4f}</span><span class="ss">"</span>)}</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>).drop(columns<span class="op">=</span>[<span class="st">"SE"</span>]).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">3</span>))</span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, row <span class="kw">in</span> segments.iterrows():</span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a>    effect_pp <span class="op">=</span> row[<span class="st">"Effect"</span>] <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a>    error_pp <span class="op">=</span> z_alpha <span class="op">*</span> row[<span class="st">"SE"</span>] <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a>    ax.errorbar(effect_pp, i, xerr<span class="op">=</span>error_pp, fmt<span class="op">=</span><span class="st">"o"</span>, capsize<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb34-28"><a href="#cb34-28" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(yticks<span class="op">=</span>[<span class="dv">0</span>,<span class="dv">1</span>], yticklabels<span class="op">=</span>segments.Segment.tolist(),</span>
+<span id="cb34-29"><a href="#cb34-29" aria-hidden="true" tabindex="-1"></a>       xlabel<span class="op">=</span><span class="st">"Conversion effect (pp)"</span>, title<span class="op">=</span><span class="st">"Exploratory segment effects (95% CI)"</span>)</span>
+<span id="cb34-30"><a href="#cb34-30" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb34-31"><a href="#cb34-31" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Segment  n_control  n_treatment Rate A Rate B   Effect p_value
+Desktop       9124         9152 11.34% 12.81% +1.46 pp  0.0024
+ Mobile      14726        14998  8.49% 10.13% +1.64 pp  0.0000</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-19-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-20"></a> ## 20 — Multiple testing and a real interaction test</p>
+<p>If we test many segments, there are many opportunities for an accidental small p-value. For a small example, apply <strong>Holm’s correction</strong> to the two segment-specific tests.</p>
+<p>To directly compare mobile and desktop effects, test:</p>
+<p>[ H_0:<em>{Mobile}-</em>{Desktop}=0 ]</p>
+<p>This is a difference between two randomized subgroup effects; its approximate variance is the sum of the two independent subgroup effect variances.</p>
+<p><strong>Treat this analysis as exploratory.</strong> If the mobile interaction matters for launch, it should be specified and powered in advance in a follow-up experiment.</p>
+<div id="fcb42fad" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.849118Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.848949Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:03.984275Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:03.983745Z&quot;}}" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>reject_holm, p_holm, _, _ <span class="op">=</span> multipletests(segments.p_value.to_numpy(), alpha<span class="op">=</span><span class="fl">0.05</span>, method<span class="op">=</span><span class="st">"holm"</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({<span class="st">"Segment"</span>: segments.Segment, <span class="st">"Raw p-value"</span>: segments.p_value,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"Holm-adjusted p"</span>: p_holm, <span class="st">"Significant after Holm"</span>: reject_holm}).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>mobile_row <span class="op">=</span> segments.set_index(<span class="st">"Segment"</span>).loc[<span class="st">"Mobile"</span>]</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>desktop_row <span class="op">=</span> segments.set_index(<span class="st">"Segment"</span>).loc[<span class="st">"Desktop"</span>]</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>interaction <span class="op">=</span> mobile_row.Effect <span class="op">-</span> desktop_row.Effect</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>interaction_se <span class="op">=</span> np.sqrt(mobile_row.SE<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> desktop_row.SE<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>interaction_z <span class="op">=</span> interaction <span class="op">/</span> interaction_se</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>interaction_p <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> norm.sf(<span class="bu">abs</span>(interaction_z))</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mobile - desktop difference in effects = </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>interaction<span class="sc">:+.3f}</span><span class="ss">pp"</span>)</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Interaction z=</span><span class="sc">{</span>interaction_z<span class="sc">:.3f}</span><span class="ss">; p=</span><span class="sc">{</span>interaction_p<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Do not compare the significance flags alone to conclude heterogeneity."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Segment  Raw p-value  Holm-adjusted p  Significant after Holm
+Desktop      0.00242          0.00242                    True
+ Mobile      0.00000          0.00000                    True
+Mobile - desktop difference in effects = +0.177pp
+Interaction z=0.302; p=0.7629
+Do not compare the significance flags alone to conclude heterogeneity.</code></pre>
+</div>
+</div>
+<p><a id="section-21"></a> ## 21 — Day-level diagnostics (descriptive, not daily hypothesis tests)</p>
+<p>Traffic and checkout behavior can change over time. We inspect the 14-day series to look for major problems (for example, a logging outage, unusual traffic mix, or treatment assignment bug).</p>
+<p><strong>Do not</strong> run 14 independent daily significance tests and report the smallest p-value. Our decision metric is the predeclared experiment-level effect.</p>
+<div id="316df55f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:03.985546Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:03.985436Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:04.159243Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:04.158624Z&quot;}}" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> df.groupby([<span class="st">"day"</span>, <span class="st">"treatment"</span>]).agg(</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>    users<span class="op">=</span>(<span class="st">"user_id"</span>, <span class="st">"size"</span>), conversion<span class="op">=</span>(<span class="st">"purchase"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>    mean_latency_ms<span class="op">=</span>(<span class="st">"latency_ms"</span>, <span class="st">"mean"</span>)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>).reset_index()</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>pivot_conversion <span class="op">=</span> daily.pivot(index<span class="op">=</span><span class="st">"day"</span>, columns<span class="op">=</span><span class="st">"treatment"</span>, values<span class="op">=</span><span class="st">"conversion"</span>)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>pivot_counts <span class="op">=</span> daily.pivot(index<span class="op">=</span><span class="st">"day"</span>, columns<span class="op">=</span><span class="st">"treatment"</span>, values<span class="op">=</span><span class="st">"users"</span>)</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.5</span>))</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> group_value, label <span class="kw">in</span> [(<span class="dv">0</span>, <span class="st">"Control"</span>), (<span class="dv">1</span>, <span class="st">"Treatment"</span>)]:</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].plot(pivot_conversion.index, pivot_conversion[group_value] <span class="op">*</span> <span class="dv">100</span>, marker<span class="op">=</span><span class="st">"o"</span>, label<span class="op">=</span>label)</span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].plot(pivot_counts.index, pivot_counts[group_value], marker<span class="op">=</span><span class="st">"o"</span>, label<span class="op">=</span>label)</span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Experiment day"</span>, ylabel<span class="op">=</span><span class="st">"Checkout conversion (%)"</span>, title<span class="op">=</span><span class="st">"Daily conversion (descriptive)"</span>)</span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Experiment day"</span>, ylabel<span class="op">=</span><span class="st">"Assigned users"</span>, title<span class="op">=</span><span class="st">"Daily traffic by assignment"</span>)</span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>    ax.legend()</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-22"></a> ## 22 — A/A test: how often do false positives appear?</p>
+<p>An <strong>A/A test</strong> compares two randomized groups that receive <strong>the same experience</strong>. The true treatment effect is zero.</p>
+<p>Under well-calibrated assumptions, a two-sided 5% significance test should reject the true null in about 5% of independent experiments in the long run.</p>
+<p>We simulate many simple A/A experiments using Binomial purchase counts to demonstrate this. The exact percentage will vary due to simulation noise. A/A tests can help validate experimentation infrastructure, but passing one A/A test is not proof of perfection.</p>
+<div id="8351adaa" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:04.160549Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:04.160443Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:04.278798Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:04.278352Z&quot;}}" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>aa_rng <span class="op">=</span> np.random.default_rng(<span class="dv">2026</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>AA_TRIALS <span class="op">=</span> <span class="dv">700</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>AA_N_PER_ARM <span class="op">=</span> <span class="dv">1800</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>AA_BASE_RATE <span class="op">=</span> BASELINE_CONVERSION</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>aa_pvals <span class="op">=</span> []</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(AA_TRIALS):</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    successes_a <span class="op">=</span> aa_rng.binomial(AA_N_PER_ARM, AA_BASE_RATE)</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>    successes_b <span class="op">=</span> aa_rng.binomial(AA_N_PER_ARM, AA_BASE_RATE)</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    rate_a <span class="op">=</span> successes_a <span class="op">/</span> AA_N_PER_ARM</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>    rate_b <span class="op">=</span> successes_b <span class="op">/</span> AA_N_PER_ARM</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>    pooled_rate <span class="op">=</span> (successes_a <span class="op">+</span> successes_b)<span class="op">/</span>(<span class="dv">2</span> <span class="op">*</span> AA_N_PER_ARM)</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    se0 <span class="op">=</span> np.sqrt(pooled_rate <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pooled_rate) <span class="op">*</span> <span class="dv">2</span> <span class="op">/</span> AA_N_PER_ARM)</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    aa_pvals.append(<span class="dv">2</span> <span class="op">*</span> norm.sf(<span class="bu">abs</span>((rate_b <span class="op">-</span> rate_a) <span class="op">/</span> se0)))</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>aa_pvals <span class="op">=</span> np.array(aa_pvals)</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>false_positive_rate <span class="op">=</span> np.mean(aa_pvals <span class="op">&lt;</span> ALPHA)</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"A/A trials: </span><span class="sc">{</span>AA_TRIALS<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"False positive fraction at alpha=</span><span class="sc">{</span>ALPHA<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>false_positive_rate<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Expected long-run false positive rate: </span><span class="sc">{</span>ALPHA<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">3</span>))</span>
+<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a>ax.hist(aa_pvals, bins<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"A/A p-value"</span>, ylabel<span class="op">=</span><span class="st">"Simulated experiments"</span>, title<span class="op">=</span><span class="st">"Under H0, p-values are approximately uniform"</span>)</span>
+<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>A/A trials: 700
+False positive fraction at alpha=0.05: 4.9%
+Expected long-run false positive rate: 5.0%</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-22-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-23"></a> ## 23 — Why repeated peeking and many metrics can mislead</p>
+<p>Suppose you plan to stop only after a result becomes significant. Checking a standard fixed-horizon p-value repeatedly and stopping when it is small invalidates the nominal false-positive guarantee.</p>
+<p>There is also a <strong>multiple-metrics problem</strong>. If we test 10 <em>independent</em> null hypotheses at 5% significance, the chance of at least one false positive is:</p>
+<p>[ 1-(1-0.05)^{10}% ]</p>
+<p>Metrics are often correlated, so the 40.1% number is illustrative, not a universal exact rate.</p>
+<p><strong>Better practice:</strong> Specify the primary metric, stopping rule, alpha level, and minimum experiment duration in advance. If continuous monitoring is needed, use a valid sequential-testing or always-valid method instead of ordinary fixed-horizon p-values.</p>
+<div id="ee542337" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:04.280257Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:04.280127Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:04.282738Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:04.282205Z&quot;}}" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n_tests <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>]:</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    familywise_probability <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> ALPHA)<span class="op">**</span>n_tests</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>n_tests<span class="sc">:&gt;2}</span><span class="ss"> independent tests -&gt; probability of &gt;=1 false positive: </span><span class="sc">{</span>familywise_probability<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> 1 independent tests -&gt; probability of &gt;=1 false positive: 5.0%
+ 5 independent tests -&gt; probability of &gt;=1 false positive: 22.6%
+10 independent tests -&gt; probability of &gt;=1 false positive: 40.1%
+20 independent tests -&gt; probability of &gt;=1 false positive: 64.2%</code></pre>
+</div>
+</div>
+<p><a id="section-24"></a> ## 24 — ITT vs.&nbsp;selecting only users whose UI loaded</p>
+<p>In our simulator, <code>loaded_ui</code> occurs <strong>after assignment</strong>. The new checkout may affect whether it loads successfully.</p>
+<p>The causal question we want is:</p>
+<blockquote class="blockquote">
+<p>“What happens when we <strong>assign</strong> an eligible user to the simplified checkout?”</p>
+</blockquote>
+<p>The answer is the <strong>intention-to-treat (ITT)</strong> effect, which includes fallback and loading failures.</p>
+<p>If we instead compare only users with <code>loaded_ui = 1</code>, we are conditioning on a post-randomization event. Such filtering can cause <strong>selection bias</strong> and no longer preserves the original randomized estimand.</p>
+<p>We calculate the filtered difference only to show how it can differ. It is <strong>not</strong> an alternative valid primary result and should not be used to choose the more favorable estimate.</p>
+<div id="9ec4ebbd" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:04.283709Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:04.283621Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:04.290776Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:04.290308Z&quot;}}" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>loaded_only <span class="op">=</span> df.loc[df.loaded_ui <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>loaded_p0 <span class="op">=</span> loaded_only.loc[loaded_only.treatment <span class="op">==</span> <span class="dv">0</span>, <span class="st">"purchase"</span>].mean()</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>loaded_p1 <span class="op">=</span> loaded_only.loc[loaded_only.treatment <span class="op">==</span> <span class="dv">1</span>, <span class="st">"purchase"</span>].mean()</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>loaded_effect <span class="op">=</span> loaded_p1 <span class="op">-</span> loaded_p0</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>load_rates <span class="op">=</span> df.groupby(<span class="st">"treatment"</span>).loaded_ui.mean()</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Loaded UI rate: A=</span><span class="sc">{</span>load_rates[<span class="dv">0</span>]<span class="sc">:.2%}</span><span class="ss">, B=</span><span class="sc">{</span>load_rates[<span class="dv">1</span>]<span class="sc">:.2%}</span><span class="ss">"</span>)</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Primary ITT lift: </span><span class="sc">{</span>conversion_effect<span class="op">*</span><span class="dv">100</span><span class="sc">:+.3f}</span><span class="ss">pp"</span>)</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Filtered-to-loaded lift: </span><span class="sc">{</span>loaded_effect<span class="op">*</span><span class="dv">100</span><span class="sc">:+.3f}</span><span class="ss">pp (NOT the ITT estimand)"</span>)</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Do not filter post-treatment outcomes to make a primary causal claim."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Loaded UI rate: A=99.17%, B=97.89%
+Primary ITT lift: +1.562pp
+Filtered-to-loaded lift: +1.608pp (NOT the ITT estimand)
+Do not filter post-treatment outcomes to make a primary causal claim.</code></pre>
+</div>
+</div>
+<p><a id="section-25"></a> ## 25 — Make the ship / hold decision using <strong>predeclared rules</strong></p>
+<p><strong>We do not decide from the conversion p-value alone.</strong></p>
+<p><strong>Decision checklist</strong> (all must pass):</p>
+<ol type="1">
+<li>No severe SRM signal, no alarming pre-treatment covariate imbalance, and adequate latency logging completeness.</li>
+<li>Primary conversion improvement has lower two-sided 95% CI <strong>above zero</strong>.</li>
+<li>Revenue-per-user one-sided 95% lower confidence bound <strong>above -$0.50</strong>.</li>
+<li>Mean latency one-sided 95% upper confidence bound <strong>below +20ms</strong>.</li>
+</ol>
+<p>The guardrail tests deliberately use <strong>one-sided confidence bounds</strong> because the question is whether harm stays below a specified tolerance.</p>
+<p>If conversion wins but latency does not pass, <strong>HOLD</strong>, investigate the cause, and optimize performance before a new experiment. A failed guardrail must not be rewritten after seeing data.</p>
+<div id="2c46b09c" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:04.292032Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:04.291939Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:04.299238Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:04.298731Z&quot;}}" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>missing_share_by_group <span class="op">=</span> df.groupby(<span class="st">"treatment"</span>).latency_ms.<span class="bu">apply</span>(<span class="kw">lambda</span> x: x.isna().mean())</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>missing_data_ok <span class="op">=</span> (missing_share_by_group.<span class="bu">max</span>() <span class="op">&lt;</span> MAX_LATENCY_MISSING_SHARE <span class="kw">and</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>                   (missing_share_by_group.<span class="bu">max</span>() <span class="op">-</span> missing_share_by_group.<span class="bu">min</span>()) <span class="op">&lt;</span> MAX_MISSING_SHARE_GAP)</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>quality_ok <span class="op">=</span> ((srm_p <span class="op">&gt;=</span> SRM_ALPHA) <span class="kw">and</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>              <span class="bu">bool</span>((balance_table.SMD.<span class="bu">abs</span>() <span class="op">&lt;</span> <span class="fl">0.1</span>).<span class="bu">all</span>()) <span class="kw">and</span> missing_data_ok)</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>primary_pass <span class="op">=</span> conversion_ci[<span class="dv">0</span>] <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>revenue_pass <span class="op">=</span> revenue_lower_onesided <span class="op">&gt;</span> REVENUE_MARGIN_USD</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>latency_pass <span class="op">=</span> latency_upper_onesided <span class="op">&lt;</span> LATENCY_MARGIN_MS</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>checks <span class="op">=</span> pd.DataFrame([</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"Check"</span>: <span class="st">"Data quality / randomization"</span>, <span class="st">"Rule"</span>: <span class="st">"SRM, SMD, and latency logging"</span>, <span class="st">"Pass"</span>: quality_ok},</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"Check"</span>: <span class="st">"Conversion improvement"</span>, <span class="st">"Rule"</span>: <span class="st">"95</span><span class="sc">% lo</span><span class="st">wer CI &gt; 0pp"</span>, <span class="st">"Pass"</span>: primary_pass},</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"Check"</span>: <span class="st">"Revenue guardrail"</span>, <span class="st">"Rule"</span>: <span class="st">"One-sided lower 95% &gt; -$0.50"</span>, <span class="st">"Pass"</span>: revenue_pass},</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"Check"</span>: <span class="st">"Latency guardrail"</span>, <span class="st">"Rule"</span>: <span class="st">"One-sided upper 95% &lt; +20ms"</span>, <span class="st">"Pass"</span>: latency_pass},</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>checks[<span class="st">"Status"</span>] <span class="op">=</span> checks.Pass.<span class="bu">map</span>({<span class="va">True</span>: <span class="st">"PASS"</span>, <span class="va">False</span>: <span class="st">"FAIL / INCONCLUSIVE"</span>})</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(checks[[<span class="st">"Check"</span>, <span class="st">"Rule"</span>, <span class="st">"Status"</span>]].to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>ship <span class="op">=</span> <span class="bu">bool</span>(checks.Pass.<span class="bu">all</span>())</span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>decision <span class="op">=</span> <span class="st">"SHIP"</span> <span class="cf">if</span> ship <span class="cf">else</span> <span class="st">"HOLD — do not launch yet"</span></span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">FINAL DECISION:"</span>, decision)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                       Check                          Rule              Status
+Data quality / randomization SRM, SMD, and latency logging                PASS
+      Conversion improvement            95% lower CI &gt; 0pp                PASS
+           Revenue guardrail  One-sided lower 95% &gt; -$0.50                PASS
+           Latency guardrail   One-sided upper 95% &lt; +20ms FAIL / INCONCLUSIVE
+
+FINAL DECISION: HOLD — do not launch yet</code></pre>
+</div>
+</div>
+<p><a id="section-26"></a> ## 26 — One-page experiment report (interview-ready)</p>
+<p>A clear experiment report should answer:</p>
+<ul>
+<li><strong>Question:</strong> What product change did we test?</li>
+<li><strong>Design:</strong> Who was randomized, and when was the outcome measured?</li>
+<li><strong>Trust:</strong> Did sample ratio, logging, and pre-treatment balance checks look reasonable?</li>
+<li><strong>Primary result:</strong> What is the absolute lift in <strong>percentage points</strong>, relative lift, confidence interval, and p-value?</li>
+<li><strong>Guardrails:</strong> Did we protect revenue and latency based on uncertainty-aware thresholds?</li>
+<li><strong>Decision:</strong> Ship, hold, or rerun? Why?</li>
+<li><strong>Limitations:</strong> Are these results transferable to the target population, dates, and business setting?</li>
+</ul>
+<p>The next code cell automatically creates an executive summary using actual results from this run.</p>
+<div id="8a067d15" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T04:57:04.300687Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T04:57:04.300528Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T04:57:04.303815Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T04:57:04.303371Z&quot;}}" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>report <span class="op">=</span> <span class="ss">f"""</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="ss">EXPERIMENT: Simplified Checkout A/B Test (Synthetic)</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="ss">-----------------------------------------------------</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="ss">Eligible randomized users: </span><span class="sc">{</span><span class="bu">len</span>(df)<span class="sc">:,}</span><span class="ss">; A=</span><span class="sc">{</span>n0<span class="sc">:,}</span><span class="ss">, B=</span><span class="sc">{</span>n1<span class="sc">:,}</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="ss">Primary metric: purchase within 24h of checkout entry, ITT by user.</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="ss">CONVERSION</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="ss">  A=</span><span class="sc">{</span>p0<span class="sc">:.2%}</span><span class="ss">; B=</span><span class="sc">{</span>p1<span class="sc">:.2%}</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="ss">  Absolute lift=</span><span class="sc">{</span>conversion_effect<span class="op">*</span><span class="dv">100</span><span class="sc">:+.3f}</span><span class="ss">pp; relative lift=</span><span class="sc">{</span>conversion_relative_lift<span class="sc">:+.1%}</span></span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a><span class="ss">  95% CI=[</span><span class="sc">{</span>conversion_ci[<span class="dv">0</span>]<span class="op">*</span><span class="dv">100</span><span class="sc">:+.3f}</span><span class="ss">, </span><span class="sc">{</span>conversion_ci[<span class="dv">1</span>]<span class="op">*</span><span class="dv">100</span><span class="sc">:+.3f}</span><span class="ss">]pp</span></span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a><span class="ss">  Two-sided p-value=</span><span class="sc">{</span>conversion_p_value<span class="sc">:.6g}</span></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a><span class="ss">EXPERIMENT TRUST</span></span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a><span class="ss">  SRM p-value=</span><span class="sc">{</span>srm_p<span class="sc">:.4f}</span><span class="ss">; largest absolute pre-treatment SMD=</span><span class="sc">{</span>balance_table<span class="sc">.</span>SMD<span class="sc">.</span><span class="bu">abs</span>()<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span></span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a><span class="ss">  Latency missing rate: A=</span><span class="sc">{</span>missing_share_by_group[<span class="dv">0</span>]<span class="sc">:.2%}</span><span class="ss">, B=</span><span class="sc">{</span>missing_share_by_group[<span class="dv">1</span>]<span class="sc">:.2%}</span></span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-17"><a href="#cb47-17" aria-hidden="true" tabindex="-1"></a><span class="ss">GUARDRAILS</span></span>
+<span id="cb47-18"><a href="#cb47-18" aria-hidden="true" tabindex="-1"></a><span class="ss">  Revenue per user effect=$</span><span class="sc">{</span>revenue_effect<span class="sc">:+.2f}</span><span class="ss">; lower 95%=$</span><span class="sc">{</span>revenue_lower_onesided<span class="sc">:+.2f}</span><span class="ss">; limit=$</span><span class="sc">{</span>REVENUE_MARGIN_USD<span class="sc">:+.2f}</span></span>
+<span id="cb47-19"><a href="#cb47-19" aria-hidden="true" tabindex="-1"></a><span class="ss">  Mean latency effect=</span><span class="sc">{</span>latency_effect<span class="sc">:+.1f}</span><span class="ss">ms; upper 95%=</span><span class="sc">{</span>latency_upper_onesided<span class="sc">:+.1f}</span><span class="ss">ms; limit=+</span><span class="sc">{</span>LATENCY_MARGIN_MS<span class="sc">}</span><span class="ss">ms</span></span>
+<span id="cb47-20"><a href="#cb47-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-21"><a href="#cb47-21" aria-hidden="true" tabindex="-1"></a><span class="ss">DECISION: </span><span class="sc">{</span>decision<span class="sc">}</span></span>
+<span id="cb47-22"><a href="#cb47-22" aria-hidden="true" tabindex="-1"></a><span class="ss">NEXT STEP: Investigate and reduce checkout latency; rerun an adequately powered,</span></span>
+<span id="cb47-23"><a href="#cb47-23" aria-hidden="true" tabindex="-1"></a><span class="ss">pre-registered experiment with the same user-level randomization and guardrails.</span></span>
+<span id="cb47-24"><a href="#cb47-24" aria-hidden="true" tabindex="-1"></a><span class="ss">DISCLAIMER: This simulation is not evidence about real checkout customers.</span></span>
+<span id="cb47-25"><a href="#cb47-25" aria-hidden="true" tabindex="-1"></a><span class="ss">"""</span></span>
+<span id="cb47-26"><a href="#cb47-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(report)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+EXPERIMENT: Simplified Checkout A/B Test (Synthetic)
+-----------------------------------------------------
+Eligible randomized users: 48,000; A=23,850, B=24,150
+Primary metric: purchase within 24h of checkout entry, ITT by user.
+
+CONVERSION
+  A=9.58%; B=11.14%
+  Absolute lift=+1.562pp; relative lift=+16.3%
+  95% CI=[+1.017, +2.107]pp
+  Two-sided p-value=1.98049e-08
+
+EXPERIMENT TRUST
+  SRM p-value=0.1709; largest absolute pre-treatment SMD=0.007
+  Latency missing rate: A=0.31%, B=0.29%
+
+GUARDRAILS
+  Revenue per user effect=$+1.40; lower 95%=$+1.00; limit=$-0.50
+  Mean latency effect=+24.8ms; upper 95%=+26.1ms; limit=+20ms
+
+DECISION: HOLD — do not launch yet
+NEXT STEP: Investigate and reduce checkout latency; rerun an adequately powered,
+pre-registered experiment with the same user-level randomization and guardrails.
+DISCLAIMER: This simulation is not evidence about real checkout customers.
+</code></pre>
+</div>
+</div>
+<p><a id="section-27"></a> ## 27 — Limitations, exercises, and MLE / product data-science interviews</p>
+</section>
+<section id="what-this-simple-simulator-does-not-capture" class="level3">
+<h3 class="anchored" data-anchor-id="what-this-simple-simulator-does-not-capture">What this simple simulator <strong>does not</strong> capture</h3>
+<ul>
+<li><strong>Real traffic and business variation:</strong> Holidays, marketing campaigns, bot traffic, geographic mix, repeated visits, and delayed purchases.</li>
+<li><strong>Network interference:</strong> Users may share devices or influence each other; independent user randomization may not be adequate in a social/network product.</li>
+<li><strong>Instrument errors:</strong> Our toy missing-latency mechanism is random. In real systems, slow or failed page loads can be systematically absent from telemetry.</li>
+<li><strong>Noncompliance:</strong> The UI-load example is simplified. Treatment-on-treated or instrumental-variable estimation requires more assumptions; ITT remains the primary result.</li>
+<li><strong>CUPED inference details:</strong> We use a simple pooled covariance coefficient and approximate standard errors. Production pipelines should validate variance estimation and pre-experiment covariate availability.</li>
+<li><strong>Long-term effects:</strong> Our 24-hour outcome window does not measure repeat buying, refunds, retention, or novelty effects.</li>
+<li><strong>Multiplicity of decision criteria:</strong> Each guardrail uses a predeclared one-sided confidence bound. If your experiment program makes joint statistical claims, design appropriate family-wise error control / hierarchical testing rather than choosing metrics after viewing results.</li>
+</ul>
+</section>
+<section id="practice-exercises" class="level3">
+<h3 class="anchored" data-anchor-id="practice-exercises">Practice exercises</h3>
+<ol type="1">
+<li>Change <code>LATENCY_MARGIN_MS</code> from 20 to 30 <strong>before</strong> generating new data. Does the decision change? Explain why a post-hoc change is not allowed.</li>
+<li>Change the simulated treatment conversion improvement to zero. How often does the experiment show a positive lift? How often is it statistically significant?</li>
+<li>Set <code>N_USERS = 12_000</code>. Compare the width of the confidence interval with the 48,000-user experiment.</li>
+<li>Make <code>pre_activity</code> a stronger predictor of purchase. Does CUPED reduce variance more?</li>
+<li>Make missing latency more common for treatment. What goes wrong when you ignore missingness?</li>
+<li>Add a <strong>predeclared</strong> p95 latency guardrail, then discuss how you would calculate its uncertainty with a user-level bootstrap.</li>
+</ol>
+</section>
+<section id="interview-questions-you-should-be-able-to-answer" class="level3">
+<h3 class="anchored" data-anchor-id="interview-questions-you-should-be-able-to-answer">Interview questions you should be able to answer</h3>
+<p><strong>Q1. Why randomize by user, not event?</strong> One user may visit several times. Assignment by event can cause cross-exposure and dependence. In this project we use one row per uniquely assigned user.</p>
+<p><strong>Q2. Why can a 95% CI exclude zero while the feature should not ship?</strong> A positive conversion effect can coexist with a harmful latency effect or reduced business value.</p>
+<p><strong>Q3. What is SRM?</strong> An allocation diagnostic comparing observed assignment ratios with the planned ratios; severe mismatch may indicate infrastructure problems.</p>
+<p><strong>Q4. Explain MDE vs.&nbsp;observed effect.</strong> MDE is a pre-experiment planning target; the observed effect is an estimate based on collected data.</p>
+<p><strong>Q5. Why should CUPED use past activity?</strong> It must be measured before assignment so treatment cannot change it. CUPED may reduce variance if the covariate predicts the outcome.</p>
+<p><strong>Q6. Why not base the result on purchasers’ average order value?</strong> Conditioning on purchase (a post-treatment outcome) changes which people enter the comparison.</p>
+<p><strong>Q7. If mobile is significant and desktop is not, is the difference between segments significant?</strong> Not necessarily. We test the interaction directly.</p>
+<p><strong>Q8. What is the next step after a failed guardrail?</strong> Investigate latency, improve the product, then run a new pre-registered experiment; do not redefine the threshold after seeing the results.</p>
+</section>
+<section id="final-takeaway" class="level3">
+<h3 class="anchored" data-anchor-id="final-takeaway">Final takeaway</h3>
+<p><strong>A trustworthy experiment requires a good design, clean assignment, valid inference, and a predeclared decision rule. Statistical significance alone is not a launch recommendation.</strong></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

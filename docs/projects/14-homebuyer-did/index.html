@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Project 14 — Causal Inference: Did a First-Time Homebuyer Program Work? – Wei to Learn</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../typography.css">
+<link rel="stylesheet" href="../../site-layout.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Wei to Learn</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog/index.html"> 
+<span class="menu-text">Technical Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#how-to-study-this-notebook" id="toc-how-to-study-this-notebook" class="nav-link active" data-scroll-target="#how-to-study-this-notebook">How to study this notebook</a></li>
+  <li><a href="#table-of-contents" id="toc-table-of-contents" class="nav-link" data-scroll-target="#table-of-contents">Table of Contents</a></li>
+  <li><a href="#the-causal-question" id="toc-the-causal-question" class="nav-link" data-scroll-target="#the-causal-question">01. The causal question</a></li>
+  <li><a href="#difference-in-differences-with-four-numbers" id="toc-difference-in-differences-with-four-numbers" class="nav-link" data-scroll-target="#difference-in-differences-with-four-numbers">02. Difference-in-Differences with four numbers</a></li>
+  <li><a href="#outcome-treatment-counterfactual-and-att" id="toc-outcome-treatment-counterfactual-and-att" class="nav-link" data-scroll-target="#outcome-treatment-counterfactual-and-att">03. Outcome, treatment, counterfactual, and ATT</a></li>
+  <li><a href="#causal-identification-assumptions" id="toc-causal-identification-assumptions" class="nav-link" data-scroll-target="#causal-identification-assumptions">04. Causal identification assumptions</a></li>
+  <li><a href="#pre-policy-research-and-measurement-design" id="toc-pre-policy-research-and-measurement-design" class="nav-link" data-scroll-target="#pre-policy-research-and-measurement-design">05. Pre-policy research and measurement design</a></li>
+  <li><a href="#power-analysis-and-the-number-of-cities" id="toc-power-analysis-and-the-number-of-cities" class="nav-link" data-scroll-target="#power-analysis-and-the-number-of-cities">06. Power analysis and the number of cities</a></li>
+  <li><a href="#simulate-the-city-by-month-dataset" id="toc-simulate-the-city-by-month-dataset" class="nav-link" data-scroll-target="#simulate-the-city-by-month-dataset">07. Simulate the city-by-month dataset</a></li>
+  <li><a href="#audit-data-quality-and-treatment-timing" id="toc-audit-data-quality-and-treatment-timing" class="nav-link" data-scroll-target="#audit-data-quality-and-treatment-timing">08. Audit data quality and treatment timing</a></li>
+  <li><a href="#plot-trends-before-estimating-an-effect" id="toc-plot-trends-before-estimating-an-effect" class="nav-link" data-scroll-target="#plot-trends-before-estimating-an-effect">09. Plot trends before estimating an effect</a></li>
+  <li><a href="#manual-did-using-the-real-simulated-numbers" id="toc-manual-did-using-the-real-simulated-numbers" class="nav-link" data-scroll-target="#manual-did-using-the-real-simulated-numbers">10. Manual DiD using the real simulated numbers</a></li>
+  <li><a href="#why-before-after-and-treated-control-gaps-are-not-did" id="toc-why-before-after-and-treated-control-gaps-are-not-did" class="nav-link" data-scroll-target="#why-before-after-and-treated-control-gaps-are-not-did">11. Why before-after and treated-control gaps are not DiD</a></li>
+  <li><a href="#city-level-inference-and-confidence-intervals" id="toc-city-level-inference-and-confidence-intervals" class="nav-link" data-scroll-target="#city-level-inference-and-confidence-intervals">12. City-level inference and confidence intervals</a></li>
+  <li><a href="#two-way-fixed-effects-twfe-regression" id="toc-two-way-fixed-effects-twfe-regression" class="nav-link" data-scroll-target="#two-way-fixed-effects-twfe-regression">13. Two-way fixed effects (TWFE) regression</a></li>
+  <li><a href="#verify-equivalence-and-cluster-standard-errors" id="toc-verify-equivalence-and-cluster-standard-errors" class="nav-link" data-scroll-target="#verify-equivalence-and-cluster-standard-errors">14. Verify equivalence and cluster standard errors</a></li>
+  <li><a href="#event-study-one-effect-for-each-month" id="toc-event-study-one-effect-for-each-month" class="nav-link" data-scroll-target="#event-study-one-effect-for-each-month">15. Event study: one effect for each month</a></li>
+  <li><a href="#pre-trend-diagnostic-what-it-can-and-cannot-prove" id="toc-pre-trend-diagnostic-what-it-can-and-cannot-prove" class="nav-link" data-scroll-target="#pre-trend-diagnostic-what-it-can-and-cannot-prove">16. Pre-trend diagnostic: what it can and cannot prove</a></li>
+  <li><a href="#placebo-policy-date" id="toc-placebo-policy-date" class="nav-link" data-scroll-target="#placebo-policy-date">17. Placebo policy date</a></li>
+  <li><a href="#negative-control-outcome" id="toc-negative-control-outcome" class="nav-link" data-scroll-target="#negative-control-outcome">18. Negative-control outcome</a></li>
+  <li><a href="#deliberately-violate-parallel-trends" id="toc-deliberately-violate-parallel-trends" class="nav-link" data-scroll-target="#deliberately-violate-parallel-trends">19. Deliberately violate parallel trends</a></li>
+  <li><a href="#sensitivity-to-choosing-different-time-windows" id="toc-sensitivity-to-choosing-different-time-windows" class="nav-link" data-scroll-target="#sensitivity-to-choosing-different-time-windows">20. Sensitivity to choosing different time windows</a></li>
+  <li><a href="#bootstrap-cities-not-city-month-rows" id="toc-bootstrap-cities-not-city-month-rows" class="nav-link" data-scroll-target="#bootstrap-cities-not-city-month-rows">21. Bootstrap cities, not city-month rows</a></li>
+  <li><a href="#permutation-test-and-its-assumptions" id="toc-permutation-test-and-its-assumptions" class="nav-link" data-scroll-target="#permutation-test-and-its-assumptions">22. Permutation test and its assumptions</a></li>
+  <li><a href="#heterogeneous-treatment-effects" id="toc-heterogeneous-treatment-effects" class="nav-link" data-scroll-target="#heterogeneous-treatment-effects">23. Heterogeneous treatment effects</a></li>
+  <li><a href="#city-weighted-vs-population-weighted-effects" id="toc-city-weighted-vs-population-weighted-effects" class="nav-link" data-scroll-target="#city-weighted-vs-population-weighted-effects">24. City-weighted vs population-weighted effects</a></li>
+  <li><a href="#power-analysis-after-designing-the-study" id="toc-power-analysis-after-designing-the-study" class="nav-link" data-scroll-target="#power-analysis-after-designing-the-study">25. Power analysis after designing the study</a></li>
+  <li><a href="#threats-anticipation-spillovers-and-post-treatment-controls" id="toc-threats-anticipation-spillovers-and-post-treatment-controls" class="nav-link" data-scroll-target="#threats-anticipation-spillovers-and-post-treatment-controls">26. Threats: anticipation, spillovers, and post-treatment controls</a></li>
+  <li><a href="#the-policy-decision-and-uncertainty" id="toc-the-policy-decision-and-uncertainty" class="nav-link" data-scroll-target="#the-policy-decision-and-uncertainty">27. The policy decision and uncertainty</a></li>
+  <li><a href="#common-did-mistakes-a-checklist" id="toc-common-did-mistakes-a-checklist" class="nav-link" data-scroll-target="#common-did-mistakes-a-checklist">28. Common DiD mistakes: a checklist</a></li>
+  <li><a href="#end-to-end-summary-table" id="toc-end-to-end-summary-table" class="nav-link" data-scroll-target="#end-to-end-summary-table">29. End-to-end summary table</a></li>
+  <li><a href="#mle-economist-data-scientist-interview-practice" id="toc-mle-economist-data-scientist-interview-practice" class="nav-link" data-scroll-target="#mle-economist-data-scientist-interview-practice">30. MLE / economist / data scientist interview practice</a></li>
+  <li><a href="#further-reading-and-next-exercises" id="toc-further-reading-and-next-exercises" class="nav-link" data-scroll-target="#further-reading-and-next-exercises">31. Further reading and next exercises</a>
+  <ul class="collapse">
+  <li><a href="#recommended-sources" id="toc-recommended-sources" class="nav-link" data-scroll-target="#recommended-sources">Recommended sources</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Project 14 — Causal Inference: Did a First-Time Homebuyer Program Work?</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Comprehensive Difference-in-Differences (DiD) Project · Beginner-Friendly · NumPy → SciPy → statsmodels</strong></p>
+<p><strong>Business question:</strong> Did a <em>simulated</em> city-level first-time homebuyer assistance program increase the number of mortgage applications?</p>
+<p><strong>Adapted from:</strong> <a href="https://cway999.github.io/WeiToLearning/projects/11-did-homebuyer/project.html">WeiToLearning — DiD: First-Time Homebuyer Assistance</a>.</p>
+<blockquote class="blockquote">
+<p><strong>Synthetic-data notice:</strong> Every city, application count, policy effect, and population figure here is invented for teaching. No actual homebuyers, lending decisions, or real policy outcomes are represented.</p>
+</blockquote>
+<section id="how-to-study-this-notebook" class="level3">
+<h3 class="anchored" data-anchor-id="how-to-study-this-notebook">How to study this notebook</h3>
+<ul>
+<li><strong>Core (Sections 01–14):</strong> Understand the question, design, 2×2 DiD calculation, and fixed-effects regression.</li>
+<li><strong>Diagnostics (Sections 15–20):</strong> Learn what can invalidate a causal interpretation.</li>
+<li><strong>Extensions (Sections 21–29):</strong> Practice inference, heterogeneity, different targets, and policy decisions.</li>
+<li><strong>Wrap-up (Sections 30–31):</strong> Interview questions and further reading.</li>
+</ul>
+<p><strong>Promise:</strong> No machine learning models. All formulas have plain-English explanations. We start with four numbers before writing regression code. Read the Markdown before each code cell. Run top to bottom.</p>
+</section>
+<section id="table-of-contents" class="level3">
+<h3 class="anchored" data-anchor-id="table-of-contents">Table of Contents</h3>
+<ol type="1">
+<li><a href="#section-01">The causal question</a></li>
+<li><a href="#section-02">Difference-in-Differences with four numbers</a></li>
+<li><a href="#section-03">Outcome, treatment, counterfactual, and ATT</a></li>
+<li><a href="#section-04">Causal identification assumptions</a></li>
+<li><a href="#section-05">Pre-policy research and measurement design</a></li>
+<li><a href="#section-06">Power analysis and the number of cities</a></li>
+<li><a href="#section-07">Simulate the city-by-month dataset</a></li>
+<li><a href="#section-08">Audit data quality and treatment timing</a></li>
+<li><a href="#section-09">Plot trends before estimating an effect</a></li>
+<li><a href="#section-10">Manual DiD using the real simulated numbers</a></li>
+<li><a href="#section-11">Why before-after and treated-control gaps are not DiD</a></li>
+<li><a href="#section-12">City-level inference and confidence intervals</a></li>
+<li><a href="#section-13">Two-way fixed effects (TWFE) regression</a></li>
+<li><a href="#section-14">Verify equivalence and cluster standard errors</a></li>
+<li><a href="#section-15">Event study: one effect for each month</a></li>
+<li><a href="#section-16">Pre-trend diagnostic: what it can and cannot prove</a></li>
+<li><a href="#section-17">Placebo policy date</a></li>
+<li><a href="#section-18">Negative-control outcome</a></li>
+<li><a href="#section-19">Deliberately violate parallel trends</a></li>
+<li><a href="#section-20">Sensitivity to choosing different time windows</a></li>
+<li><a href="#section-21">Bootstrap cities, not city-month rows</a></li>
+<li><a href="#section-22">Permutation test and its assumptions</a></li>
+<li><a href="#section-23">Heterogeneous treatment effects</a></li>
+<li><a href="#section-24">City-weighted vs population-weighted effects</a></li>
+<li><a href="#section-25">Power analysis after designing the study</a></li>
+<li><a href="#section-26">Threats: anticipation, spillovers, and post-treatment controls</a></li>
+<li><a href="#section-27">The policy decision and uncertainty</a></li>
+<li><a href="#section-28">Common DiD mistakes: a checklist</a></li>
+<li><a href="#section-29">End-to-end summary table</a></li>
+<li><a href="#section-30">MLE / economist / data scientist interview practice</a></li>
+<li><a href="#section-31">Further reading and next exercises</a></li>
+</ol>
+<p><a id="section-01"></a></p>
+</section>
+<section id="the-causal-question" class="level2">
+<h2 class="anchored" data-anchor-id="the-causal-question">01. The causal question</h2>
+<p>Imagine <strong>45 cities</strong>. A first-time homebuyer program starts in <strong>22</strong> of them in calendar month <strong>18</strong>. The remaining <strong>23</strong> cities do not adopt the program during our observation period.</p>
+<p>We observe monthly <strong>mortgage applications per 1,000 eligible residents</strong>. We want to estimate the extra applications <em>caused</em> by the program—not merely correlated with it.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Definition in this project</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit</td>
+<td>City</td>
+</tr>
+<tr class="even">
+<td>Time</td>
+<td>Month, 0 through 35</td>
+</tr>
+<tr class="odd">
+<td>Treated group</td>
+<td>22 program cities</td>
+</tr>
+<tr class="even">
+<td>Control group</td>
+<td>23 cities without the program</td>
+</tr>
+<tr class="odd">
+<td>Intervention</td>
+<td>Program begins at month 18</td>
+</tr>
+<tr class="even">
+<td>Outcome</td>
+<td>Monthly applications per 1,000 eligible residents</td>
+</tr>
+<tr class="odd">
+<td>Main estimand</td>
+<td>Average Treatment Effect on the Treated (<strong>ATT</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why not just compare the treated cities before and after month 18?</strong> Because mortgage rates, seasonality, and economic conditions can change everywhere. We need a comparison group to estimate what would have happened <strong>without</strong> the program.</p>
+<p><a id="section-02"></a></p>
+</section>
+<section id="difference-in-differences-with-four-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="difference-in-differences-with-four-numbers">02. Difference-in-Differences with four numbers</h2>
+<p>Start with this invented 2×2 example. These are <strong>illustrative values</strong>, not the results of our simulated study.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Group</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+<th style="text-align: right;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Treated</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">+15</td>
+</tr>
+<tr class="even">
+<td>Control</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">+5</td>
+</tr>
+</tbody>
+</table>
+<p>The treated cities increased by 15. But the control cities also increased by 5. We estimate that <strong>5 of the 15</strong> would have happened anyway.</p>
+<p><span class="math display">\[\widehat{DiD}=(115-100)-(95-90)=15-5=\boxed{10}\]</span></p>
+<p><strong>Interpretation:</strong> 10 <em>additional monthly applications per 1,000 eligible residents</em> in the treated group, <strong>if the causal assumptions hold</strong>.</p>
+<p>The four numbers are enough to calculate DiD. Regression comes later.</p>
+<div id="fec71a66" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:23.575331Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:23.575232Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:23.578660Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:23.578203Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This code reproduces the four-number example above.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>treated_before <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>treated_after <span class="op">=</span> <span class="dv">115</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>control_before <span class="op">=</span> <span class="dv">90</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>control_after <span class="op">=</span> <span class="dv">95</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>treated_change <span class="op">=</span> treated_after <span class="op">-</span> treated_before</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>control_change <span class="op">=</span> control_after <span class="op">-</span> control_before</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>did <span class="op">=</span> treated_change <span class="op">-</span> control_change</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Treated change:"</span>, treated_change)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Control change:"</span>, control_change)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Difference-in-Differences:"</span>, did)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> did <span class="op">==</span> <span class="dv">10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Treated change: 15
+Control change: 5
+Difference-in-Differences: 10</code></pre>
+</div>
+</div>
+<p><a id="section-03"></a></p>
+</section>
+<section id="outcome-treatment-counterfactual-and-att" class="level2">
+<h2 class="anchored" data-anchor-id="outcome-treatment-counterfactual-and-att">03. Outcome, treatment, counterfactual, and ATT</h2>
+<p>A causal effect compares <strong>two potential outcomes for the same city at the same time</strong>:</p>
+<ul>
+<li><span class="math inline">\(Y_{it}(1)\)</span>: Applications in city <span class="math inline">\(i\)</span> in month <span class="math inline">\(t\)</span> <strong>with</strong> the policy.</li>
+<li><span class="math inline">\(Y_{it}(0)\)</span>: Applications in the same city and month <strong>without</strong> the policy.</li>
+</ul>
+<p>We observe only one of these outcomes. The missing outcome is the <strong>counterfactual</strong>.</p>
+<p><span class="math display">\[Y_{it}=D_{it}Y_{it}(1)+(1-D_{it})Y_{it}(0)\]</span></p>
+<p>Here <span class="math inline">\(D_{it}=1\)</span> when a treated city is past month 18; otherwise <span class="math inline">\(D_{it}=0\)</span>.</p>
+<p>The <strong>ATT</strong> is the average policy effect for people/cities that actually received the policy (in our project, averaged over treated <strong>city-month</strong> observations):</p>
+<p><span class="math display">\[ATT=E[Y_{it}(1)-Y_{it}(0)\mid D_{it}=1].\]</span></p>
+<p>Our synthetic data generator knows both potential outcomes. <strong>Real analysts do not.</strong> We will use the hidden truth only as a teaching check, never as a feature or input to the DiD estimator.</p>
+<p><a id="section-04"></a></p>
+</section>
+<section id="causal-identification-assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="causal-identification-assumptions">04. Causal identification assumptions</h2>
+<p><strong>The key assumption is Parallel Trends.</strong> Without the program, the <em>average change</em> in treated cities would have matched the average change in control cities:</p>
+<p><span class="math display">\[E[\Delta Y(0)\mid G=1]=E[\Delta Y(0)\mid G=0].\]</span></p>
+<p>Notice what this does <strong>not</strong> require: treated and control cities do not have to start at the same application level. Their <strong>untreated trends</strong> must be comparable.</p>
+<p>Other assumptions:</p>
+<ol type="1">
+<li><strong>No anticipation:</strong> Applicants do not change behavior <em>before</em> the official start because they expect the program.</li>
+<li><strong>No spillovers:</strong> The program does not meaningfully affect the control cities (e.g., buyers moving across city borders).</li>
+<li><strong>Stable measurement and composition:</strong> Application definitions, eligibility, and reporting do not change differentially at policy onset.</li>
+<li><strong>No other treated-only event at month 18:</strong> A simultaneous local mortgage subsidy would confound our estimate.</li>
+</ol>
+<p><strong>Warning:</strong> A graph with similar pre-policy trends supports plausibility. It does <strong>not prove</strong> parallel trends in the unseen counterfactual post-policy period.</p>
+<p><a id="section-05"></a></p>
+</section>
+<section id="pre-policy-research-and-measurement-design" class="level2">
+<h2 class="anchored" data-anchor-id="pre-policy-research-and-measurement-design">05. Pre-policy research and measurement design</h2>
+<p>This section is the <strong>pre-analysis plan</strong>—write it <strong>before examining policy effects</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Pre-specified choice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Primary outcome</td>
+<td>Monthly applications per 1,000 eligible residents</td>
+</tr>
+<tr class="even">
+<td>Estimand</td>
+<td>Equally weighted average ATT across treated cities and post months</td>
+</tr>
+<tr class="odd">
+<td>Policy date</td>
+<td>Month 18, same for every treated city</td>
+</tr>
+<tr class="even">
+<td>Main analysis</td>
+<td>City + month fixed effects, city-clustered standard errors</td>
+</tr>
+<tr class="odd">
+<td>Primary window</td>
+<td>Months 0–35 (18 before, 18 after)</td>
+</tr>
+<tr class="even">
+<td>Secondary easy-to-explain contrast</td>
+<td>Pre 12–17 vs.&nbsp;post 18–23</td>
+</tr>
+<tr class="odd">
+<td>Significance level</td>
+<td>Two-sided <span class="math inline">\(\alpha=0.05\)</span></td>
+</tr>
+<tr class="even">
+<td>Precision target</td>
+<td>80% power for a prespecified meaningful effect</td>
+</tr>
+<tr class="odd">
+<td>Planned diagnostics</td>
+<td>Pretrends, placebo date, negative-control outcome, alternative windows</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Unit-of-analysis reminder:</strong> We have <strong>45 cities</strong>, not 1,620 independent randomized units. Observations from the same city tend to be correlated. This matters for confidence intervals and sample size planning.</p>
+<p><a id="section-06"></a></p>
+</section>
+<section id="power-analysis-and-the-number-of-cities" class="level2">
+<h2 class="anchored" data-anchor-id="power-analysis-and-the-number-of-cities">06. Power analysis and the number of cities</h2>
+<p><strong>Can a study with 22 treated and 23 control cities detect a meaningful impact?</strong></p>
+<p>For planning, assume a <strong>pilot-data standard deviation of city-level before/after changes</strong> of <span class="math inline">\(\sigma_\Delta=5\)</span> applications per 1,000. This number is an <strong>assumption</strong> for the example, not estimated from the future results.</p>
+<p>For a simple two-group comparison of city changes:</p>
+<p><span class="math display">\[SE(\widehat{DiD})\approx\sigma_\Delta\sqrt{\frac1{n_T}+\frac1{n_C}}\]</span></p>
+<p>An approximate 80%-power MDE is:</p>
+<p><span class="math display">\[MDE\approx(z_{0.975}+z_{0.80})\times SE.\]</span></p>
+<p>This <strong>planning approximation</strong> ignores uncertainties in pilot estimates and is not a guarantee that DiD assumptions hold. We will also use the Student t-test power calculation from <code>statsmodels</code>.</p>
+<div id="11afb2eb" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:23.579520Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:23.579425Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.278381Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.277821Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm, t, ttest_ind</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.power <span class="im">import</span> TTestIndPower</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>SEED <span class="op">=</span> <span class="dv">42</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">"figure.figsize"</span>: (<span class="fl">8.5</span>, <span class="fl">4.2</span>), <span class="st">"axes.grid"</span>: <span class="va">True</span>, <span class="st">"grid.alpha"</span>: <span class="fl">0.18</span>})</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>n_cities <span class="op">=</span> <span class="dv">45</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>n_treated <span class="op">=</span> <span class="dv">22</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>n_control <span class="op">=</span> n_cities <span class="op">-</span> n_treated</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>pilot_sd_change <span class="op">=</span> <span class="fl">5.0</span>  <span class="co"># Assumed variability from historical / pilot city changes.</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>alpha <span class="op">=</span> <span class="fl">0.05</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>power_target <span class="op">=</span> <span class="fl">0.80</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>planned_se <span class="op">=</span> pilot_sd_change <span class="op">*</span> np.sqrt(<span class="dv">1</span><span class="op">/</span>n_treated <span class="op">+</span> <span class="dv">1</span><span class="op">/</span>n_control)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>planned_mde_approx <span class="op">=</span> (norm.ppf(<span class="dv">1</span><span class="op">-</span>alpha<span class="op">/</span><span class="dv">2</span>) <span class="op">+</span> norm.ppf(power_target)) <span class="op">*</span> planned_se</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>power_tool <span class="op">=</span> TTestIndPower()</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>planned_power_for_effect_6 <span class="op">=</span> power_tool.power(effect_size<span class="op">=</span><span class="dv">6</span><span class="op">/</span>pilot_sd_change,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    nobs1<span class="op">=</span>n_treated, ratio<span class="op">=</span>n_control<span class="op">/</span>n_treated, alpha<span class="op">=</span>alpha)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>required_n_each_for_effect_4 <span class="op">=</span> power_tool.solve_power(effect_size<span class="op">=</span><span class="dv">4</span><span class="op">/</span>pilot_sd_change,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    power<span class="op">=</span>power_target, alpha<span class="op">=</span>alpha, ratio<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Cities: </span><span class="sc">{</span>n_treated<span class="sc">}</span><span class="ss"> treated, </span><span class="sc">{</span>n_control<span class="sc">}</span><span class="ss"> control"</span>)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Assumed standard deviation of city changes: </span><span class="sc">{</span>pilot_sd_change<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Approximate standard error: </span><span class="sc">{</span>planned_se<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Approximate MDE for 80% power: </span><span class="sc">{</span>planned_mde_approx<span class="sc">:.2f}</span><span class="ss"> apps / 1,000"</span>)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Student t-test power if true effect = 6: </span><span class="sc">{</span>planned_power_for_effect_6<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"For MDE=4, estimated cities per group: </span><span class="sc">{</span><span class="bu">int</span>(np.ceil(required_n_each_for_effect_4))<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Cities: 22 treated, 23 control
+Assumed standard deviation of city changes: 5.0
+Approximate standard error: 1.49
+Approximate MDE for 80% power: 4.18 apps / 1,000
+Student t-test power if true effect = 6: 97.6%
+For MDE=4, estimated cities per group: 26</code></pre>
+</div>
+</div>
+<div id="d1960c63" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.279600Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.279399Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.384444Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.383900Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Larger city samples reduce the MDE; this example assumes equal allocation.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>city_counts <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">25</span>, <span class="dv">35</span>, <span class="dv">50</span>, <span class="dv">75</span>])</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>mde_approx <span class="op">=</span> ((norm.ppf(<span class="fl">.975</span>) <span class="op">+</span> norm.ppf(<span class="fl">.8</span>)) <span class="op">*</span> pilot_sd_change</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>              <span class="op">*</span> np.sqrt(<span class="dv">1</span><span class="op">/</span>city_counts <span class="op">+</span> <span class="dv">1</span><span class="op">/</span>city_counts))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>plt.plot(<span class="dv">2</span> <span class="op">*</span> city_counts, mde_approx, marker<span class="op">=</span><span class="st">"o"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Total number of cities (50% treated)"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Approximate detectable effect / 1,000"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Planning: cities vs. minimum detectable effect"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-07"></a></p>
+</section>
+<section id="simulate-the-city-by-month-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="simulate-the-city-by-month-dataset">07. Simulate the city-by-month dataset</h2>
+<p>We now create <strong>45 × 36 = 1,620</strong> records. This follows the original example’s common start date and growing treatment effect.</p>
+<p>Each untreated outcome has four components:</p>
+<ol type="1">
+<li><strong>City baseline:</strong> Some cities naturally receive more applications.</li>
+<li><strong>City trend:</strong> Each city grows at a slightly different rate.</li>
+<li><strong>Shared seasonality / economic changes:</strong> Everyone faces common shocks.</li>
+<li><strong>Random noise:</strong> Outcomes are never perfectly predictable.</li>
+</ol>
+<p>For treated cities in post months, we add a policy effect starting near <strong>+6</strong> and growing by <strong>+0.4 per month</strong>. We also introduce a small, centered difference across pre-defined affordability groups to practice heterogeneity analysis.</p>
+<p><strong>No look-ahead:</strong> <code>Y0_hidden</code> and <code>true_effect_hidden</code> are saved only so that <em>we</em>, as simulation designers, can check the estimated effect. An analyst using real data would never observe these columns.</p>
+<div id="202fc831" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.385933Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.385831Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.410807Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.410347Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per CITY. Group assignment is random in this simulated example.</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>city_ids <span class="op">=</span> np.arange(n_cities)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>evertreated <span class="op">=</span> np.array([<span class="dv">1</span>]<span class="op">*</span>n_treated <span class="op">+</span> [<span class="dv">0</span>]<span class="op">*</span>n_control)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>rng.shuffle(evertreated)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>city_table <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"city"</span>: city_ids,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ever_treated"</span>: evertreated,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"baseline_level"</span>: rng.normal(<span class="dv">95</span>, <span class="dv">15</span>, size<span class="op">=</span>n_cities),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"city_growth"</span>: rng.normal(<span class="fl">0.08</span>, <span class="fl">0.10</span>, size<span class="op">=</span>n_cities),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"affordability_index"</span>: rng.uniform(<span class="fl">0.65</span>, <span class="fl">1.45</span>, size<span class="op">=</span>n_cities),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"eligible_population"</span>: rng.integers(<span class="dv">20000</span>, <span class="dv">100001</span>, size<span class="op">=</span>n_cities),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Higher index means lower home affordability. Measured BEFORE the policy.</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>city_table[<span class="st">"low_affordability"</span>] <span class="op">=</span> (</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    city_table[<span class="st">"affordability_index"</span>] <span class="op">&gt;</span> city_table[<span class="st">"affordability_index"</span>].median()</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>).astype(<span class="bu">int</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>treated_low_share <span class="op">=</span> city_table.loc[city_table.ever_treated<span class="op">==</span><span class="dv">1</span>, <span class="st">"low_affordability"</span>].mean()</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>policy_month <span class="op">=</span> <span class="dv">18</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> <span class="dv">36</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> city <span class="kw">in</span> city_table.itertuples(index<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> month <span class="kw">in</span> <span class="bu">range</span>(months):</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        season <span class="op">=</span> <span class="dv">5</span> <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> month <span class="op">/</span> <span class="dv">12</span>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>        macro <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.sin(month <span class="op">/</span> <span class="dv">5</span>)</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>        untreated <span class="op">=</span> (city.baseline_level <span class="op">+</span> city.city_growth <span class="op">*</span> month <span class="op">+</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>                     season <span class="op">+</span> macro <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="dv">4</span>))</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        post <span class="op">=</span> <span class="bu">int</span>(month <span class="op">&gt;=</span> policy_month)</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        treated_now <span class="op">=</span> city.ever_treated <span class="op">*</span> post</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Centered heterogeneity leaves the treated-group AVERAGE effect unchanged.</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>        difference_for_city <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> (city.low_affordability <span class="op">-</span> treated_low_share)</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>        true_effect <span class="op">=</span> ((<span class="dv">6</span> <span class="op">+</span> <span class="fl">.4</span> <span class="op">*</span> (month<span class="op">-</span>policy_month) <span class="op">+</span> difference_for_city)</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>                       <span class="cf">if</span> treated_now <span class="cf">else</span> <span class="fl">0.0</span>)</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>        observed <span class="op">=</span> untreated <span class="op">+</span> true_effect</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Negative-control outcome: program cannot directly influence this simulated series.</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>        rental_inquiries <span class="op">=</span> (<span class="dv">30</span> <span class="op">+</span> <span class="fl">.18</span> <span class="op">*</span> city.baseline_level <span class="op">+</span> <span class="fl">.06</span> <span class="op">*</span> month <span class="op">+</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>                            <span class="fl">.45</span> <span class="op">*</span> season <span class="op">+</span> <span class="fl">.4</span> <span class="op">*</span> macro <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="dv">2</span>))</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>        rows.append({</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>            <span class="st">"city"</span>: city.city, <span class="st">"month"</span>: month, <span class="st">"ever_treated"</span>: city.ever_treated,</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>            <span class="st">"post"</span>: post, <span class="st">"treatment"</span>: treated_now,</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>            <span class="st">"applications_per_1000"</span>: observed,</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>            <span class="st">"rental_inquiries_per_1000"</span>: rental_inquiries,</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>            <span class="st">"low_affordability"</span>: city.low_affordability,</span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>            <span class="st">"eligible_population"</span>: city.eligible_population,</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Y0_hidden"</span>: untreated, <span class="st">"true_effect_hidden"</span>: true_effect,</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>full_panel <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a><span class="co"># The analyst's data does not contain counterfactual information.</span></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>panel <span class="op">=</span> full_panel.drop(columns<span class="op">=</span>[<span class="st">"Y0_hidden"</span>, <span class="st">"true_effect_hidden"</span>]).copy()</span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Panel shape:"</span>, panel.shape)</span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(panel.head(<span class="dv">8</span>).<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">TRUE full post-period ATT (simulation-only):"</span>,</span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a>      <span class="bu">round</span>(full_panel.loc[full_panel.treatment<span class="op">==</span><span class="dv">1</span>, <span class="st">"true_effect_hidden"</span>].mean(), <span class="dv">3</span>))</span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(panel) <span class="op">==</span> n_cities <span class="op">*</span> months</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Panel shape: (1620, 9)
+ city  month  ever_treated  post  treatment  applications_per_1000  rental_inquiries_per_1000  low_affordability  eligible_population
+    0      0             0     0          0                  83.43                      49.30                  0                97057
+    0      1             0     0          0                  98.73                      46.99                  0                97057
+    0      2             0     0          0                  92.55                      51.31                  0                97057
+    0      3             0     0          0                  90.72                      47.09                  0                97057
+    0      4             0     0          0                  97.39                      47.98                  0                97057
+    0      5             0     0          0                  93.25                      47.77                  0                97057
+    0      6             0     0          0                  92.34                      49.92                  0                97057
+    0      7             0     0          0                  89.00                      47.37                  0                97057
+
+TRUE full post-period ATT (simulation-only): 9.4</code></pre>
+</div>
+</div>
+<p><a id="section-08"></a></p>
+</section>
+<section id="audit-data-quality-and-treatment-timing" class="level2">
+<h2 class="anchored" data-anchor-id="audit-data-quality-and-treatment-timing">08. Audit data quality and treatment timing</h2>
+<p>Before causal inference, check whether the data match the experimental design.</p>
+<ul>
+<li>Does every city appear <strong>exactly once per month</strong>?</li>
+<li>Are treated cities treated <strong>only after month 18</strong>?</li>
+<li>Are we counting city-month observations as if they were independent cities?</li>
+<li>Is any outcome missing?</li>
+<li>Do we have exactly 22 treated cities and 23 control cities?</li>
+</ul>
+<p>In real analyses we would additionally investigate late reporting, boundary changes, coding revisions, and eligibility changes.</p>
+<div id="d431202e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.412441Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.412337Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.418360Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.417855Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Count unique units, missing records, and incorrect policy status.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"City count:"</span>, panel.city.nunique())</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Month count:"</span>, panel.month.nunique())</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Treated cities:"</span>, panel.loc[panel.ever_treated<span class="op">==</span><span class="dv">1</span>, <span class="st">"city"</span>].nunique())</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Missing outcome records:"</span>, panel.applications_per_1000.isna().<span class="bu">sum</span>())</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Duplicate city-month rows:"</span>, panel.duplicated([<span class="st">"city"</span>, <span class="st">"month"</span>]).<span class="bu">sum</span>())</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Post-treatment rows:"</span>, <span class="bu">int</span>(panel.treatment.<span class="bu">sum</span>()))</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> panel.groupby(<span class="st">"city"</span>).size().eq(months).<span class="bu">all</span>()</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> panel.duplicated([<span class="st">"city"</span>, <span class="st">"month"</span>]).<span class="bu">sum</span>() <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> panel.applications_per_1000.notna().<span class="bu">all</span>()</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (panel.treatment <span class="op">==</span> panel.ever_treated <span class="op">*</span> panel.post).<span class="bu">all</span>()</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> panel.loc[panel.month <span class="op">&lt;</span> policy_month, <span class="st">"treatment"</span>].<span class="bu">sum</span>() <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> panel.loc[panel.ever_treated <span class="op">==</span> <span class="dv">0</span>, <span class="st">"treatment"</span>].<span class="bu">sum</span>() <span class="op">==</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>City count: 45
+Month count: 36
+Treated cities: 22
+Missing outcome records: 0
+Duplicate city-month rows: 0
+Post-treatment rows: 396</code></pre>
+</div>
+</div>
+<p><a id="section-09"></a></p>
+</section>
+<section id="plot-trends-before-estimating-an-effect" class="level2">
+<h2 class="anchored" data-anchor-id="plot-trends-before-estimating-an-effect">09. Plot trends before estimating an effect</h2>
+<p>The graph is one of the most important DiD diagnostics. Compare <em>slopes</em>, not just levels.</p>
+<p><strong>Reading the figure:</strong> The treatment group may start higher or lower. The policy effect is associated with a widening gap <strong>after</strong> the dashed line, provided untreated trends would otherwise have remained comparable.</p>
+<div id="c50ce4ef" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.419400Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.419306Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.507159Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.506651Z&quot;}}" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>monthly_means <span class="op">=</span> (panel.groupby([<span class="st">"month"</span>, <span class="st">"ever_treated"</span>])</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                 [<span class="st">"applications_per_1000"</span>].mean().unstack())</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>ax.plot(monthly_means.index, monthly_means[<span class="dv">0</span>], label<span class="op">=</span><span class="st">"Control"</span>, linewidth<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.plot(monthly_means.index, monthly_means[<span class="dv">1</span>], label<span class="op">=</span><span class="st">"Treated"</span>, linewidth<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.axvline(policy_month<span class="op">-</span><span class="fl">.5</span>, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Policy starts"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Month"</span>, ylabel<span class="op">=</span><span class="st">"Applications per 1,000"</span>, title<span class="op">=</span><span class="st">"Group trends and program adoption"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-10"></a></p>
+</section>
+<section id="manual-did-using-the-real-simulated-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="manual-did-using-the-real-simulated-numbers">10. Manual DiD using the real simulated numbers</h2>
+<p>We now repeat the four-number calculation using simulated outcomes.</p>
+<p>Take <strong>months 12–17 as before</strong>, and <strong>months 18–23 as after</strong>. This local window is short enough to give a simple 2×2 table.</p>
+<p>For each group, calculate the average outcome in each period; then subtract the two changes.</p>
+<p><span class="math display">\[\widehat{ATT}_{6+6}=(\bar Y_{T,post}-\bar Y_{T,pre})-(\bar Y_{C,post}-\bar Y_{C,pre})\]</span></p>
+<p>This estimates the average effect during the <strong>first six post-policy months</strong>, which is <strong>different from</strong> the full 18-month post-policy ATT whenever effects evolve over time.</p>
+<div id="74f420d4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.508642Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.508515Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.516739Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.516304Z&quot;}}" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>window <span class="op">=</span> panel.loc[panel.month.between(<span class="dv">12</span>, <span class="dv">23</span>)].copy()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>window[<span class="st">"window_post"</span>] <span class="op">=</span> (window.month <span class="op">&gt;=</span> policy_month).astype(<span class="bu">int</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>mean_table <span class="op">=</span> (window.groupby([<span class="st">"ever_treated"</span>, <span class="st">"window_post"</span>])</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>              [<span class="st">"applications_per_1000"</span>].mean().unstack())</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>mean_table.index <span class="op">=</span> [<span class="st">"Control"</span>, <span class="st">"Treated"</span>]</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>mean_table.columns <span class="op">=</span> [<span class="st">"Before"</span>, <span class="st">"After"</span>]</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>mean_table[<span class="st">"Change"</span>] <span class="op">=</span> mean_table[<span class="st">"After"</span>] <span class="op">-</span> mean_table[<span class="st">"Before"</span>]</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean_table.<span class="bu">round</span>(<span class="dv">3</span>).to_string())</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>manual_did <span class="op">=</span> <span class="bu">float</span>(mean_table.loc[<span class="st">"Treated"</span>, <span class="st">"Change"</span>] <span class="op">-</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                   mean_table.loc[<span class="st">"Control"</span>, <span class="st">"Change"</span>])</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>true_window_att <span class="op">=</span> full_panel.loc[</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    (full_panel.treatment<span class="op">==</span><span class="dv">1</span>) <span class="op">&amp;</span> full_panel.month.between(<span class="dv">18</span>, <span class="dv">23</span>),</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"true_effect_hidden"</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>].mean()</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">MANUAL DiD: </span><span class="sc">{</span>manual_did<span class="sc">:.3f}</span><span class="ss"> extra applications / 1,000"</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"SIMULATED truth (not observed by analyst): </span><span class="sc">{</span>true_window_att<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          Before   After  Change
+Control   97.201  89.758  -7.443
+Treated  101.049  99.738  -1.311
+
+MANUAL DiD: 6.132 extra applications / 1,000
+SIMULATED truth (not observed by analyst): 7.000</code></pre>
+</div>
+</div>
+<div id="53c2b733" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.518067Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.517954Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.603323Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.602701Z&quot;}}" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize the four means with the estimated differences.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>mean_table[[<span class="st">"Before"</span>, <span class="st">"After"</span>]].plot(kind<span class="op">=</span><span class="st">"bar"</span>, rot<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"2×2 means: the treatment change minus the control change"</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Applications per 1,000"</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-11"></a></p>
+</section>
+<section id="why-before-after-and-treated-control-gaps-are-not-did" class="level2">
+<h2 class="anchored" data-anchor-id="why-before-after-and-treated-control-gaps-are-not-did">11. Why before-after and treated-control gaps are not DiD</h2>
+<p>Three quantities answer <strong>different</strong> questions:</p>
+<ol type="1">
+<li><code>Treated after − Treated before</code>: Observed time change, including economy-wide changes.</li>
+<li><code>Treated after − Control after</code>: Observed post-policy gap, including pre-existing city differences.</li>
+<li><code>(Treated after − Treated before) − (Control after − Control before)</code>: <strong>DiD estimate</strong>.</li>
+</ol>
+<p>For causal interpretation, #3 still requires parallel trends and other identifying assumptions.</p>
+<div id="0725b2cc" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.604662Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.604552Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.607526Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.607013Z&quot;}}" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>naive_before_after <span class="op">=</span> mean_table.loc[<span class="st">"Treated"</span>, <span class="st">"Change"</span>]</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>naive_post_gap <span class="op">=</span> (mean_table.loc[<span class="st">"Treated"</span>, <span class="st">"After"</span>] <span class="op">-</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                  mean_table.loc[<span class="st">"Control"</span>, <span class="st">"After"</span>])</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Naive treated before-after: </span><span class="sc">{</span>naive_before_after<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Naive treated-control post gap: </span><span class="sc">{</span>naive_post_gap<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Difference-in-Differences: </span><span class="sc">{</span>manual_did<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Naive treated before-after: -1.311
+Naive treated-control post gap: 9.980
+Difference-in-Differences: 6.132</code></pre>
+</div>
+</div>
+<p><a id="section-12"></a></p>
+</section>
+<section id="city-level-inference-and-confidence-intervals" class="level2">
+<h2 class="anchored" data-anchor-id="city-level-inference-and-confidence-intervals">12. City-level inference and confidence intervals</h2>
+<p>A point estimate alone does not tell us how noisy it is.</p>
+<p>To get an easy-to-understand standard error, first average <strong>each city’s</strong> outcome over the six pre months and six post months. Every city contributes one <strong>before/after change</strong>:</p>
+<p><span class="math display">\[\Delta_i=\bar Y_{i,post}-\bar Y_{i,pre}.\]</span></p>
+<p>Then compare the mean changes of the <strong>22 treated cities</strong> against those of the <strong>23 control cities</strong>. For the two groups, use a Welch t-test and confidence interval. This treats cities—not monthly records—as independent sampling units.</p>
+<p>This small-window estimator targets the same 2×2 effect as Section 10. It is a <strong>teaching inference approach</strong>; the main full-panel model uses city-clustered SEs.</p>
+<div id="45913bfa" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.608589Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.608492Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.616786Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.616279Z&quot;}}" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>city_means <span class="op">=</span> (window.groupby([<span class="st">"city"</span>, <span class="st">"ever_treated"</span>, <span class="st">"window_post"</span>])</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>              [<span class="st">"applications_per_1000"</span>].mean().unstack(<span class="st">"window_post"</span>))</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>city_means.columns <span class="op">=</span> [<span class="st">"before"</span>, <span class="st">"after"</span>]</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>city_means[<span class="st">"change"</span>] <span class="op">=</span> city_means[<span class="st">"after"</span>] <span class="op">-</span> city_means[<span class="st">"before"</span>]</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>city_means <span class="op">=</span> city_means.reset_index()</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>changes_t <span class="op">=</span> city_means.loc[city_means.ever_treated<span class="op">==</span><span class="dv">1</span>, <span class="st">"change"</span>].to_numpy()</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>changes_c <span class="op">=</span> city_means.loc[city_means.ever_treated<span class="op">==</span><span class="dv">0</span>, <span class="st">"change"</span>].to_numpy()</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Standard error of a difference in two independent group means.</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>v_t <span class="op">=</span> changes_t.var(ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>v_c <span class="op">=</span> changes_c.var(ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>city_se <span class="op">=</span> np.sqrt(v_t<span class="op">/</span><span class="bu">len</span>(changes_t) <span class="op">+</span> v_c<span class="op">/</span><span class="bu">len</span>(changes_c))</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Welch-Satterthwaite degrees of freedom (the variances need not match).</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> v_t <span class="op">/</span> <span class="bu">len</span>(changes_t)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> v_c <span class="op">/</span> <span class="bu">len</span>(changes_c)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>welch_df <span class="op">=</span> (a<span class="op">+</span>b)<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (a<span class="op">*</span>a<span class="op">/</span>(<span class="bu">len</span>(changes_t)<span class="op">-</span><span class="dv">1</span>) <span class="op">+</span> b<span class="op">*</span>b<span class="op">/</span>(<span class="bu">len</span>(changes_c)<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>critical <span class="op">=</span> t.ppf(<span class="fl">0.975</span>, df<span class="op">=</span>welch_df)</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>city_ci <span class="op">=</span> (manual_did <span class="op">-</span> critical<span class="op">*</span>city_se, manual_did <span class="op">+</span> critical<span class="op">*</span>city_se)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>welch <span class="op">=</span> ttest_ind(changes_t, changes_c, equal_var<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"City-level DiD: </span><span class="sc">{</span>manual_did<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Standard error: </span><span class="sc">{</span>city_se<span class="sc">:.3f}</span><span class="ss">, Welch degrees of freedom: </span><span class="sc">{</span>welch_df<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"95% confidence interval: (</span><span class="sc">{</span>city_ci[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">, </span><span class="sc">{</span>city_ci[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">)"</span>)</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Welch p-value: </span><span class="sc">{</span>welch<span class="sc">.</span>pvalue<span class="sc">:.5f}</span><span class="ss">"</span>)</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>((changes_t.mean() <span class="op">-</span> changes_c.mean()) <span class="op">-</span> manual_did) <span class="op">&lt;</span> <span class="fl">1e-10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>City-level DiD: 6.132
+Standard error: 0.696, Welch degrees of freedom: 38.1
+95% confidence interval: (4.722, 7.541)
+Welch p-value: 0.00000</code></pre>
+</div>
+</div>
+<p><a id="section-13"></a></p>
+</section>
+<section id="two-way-fixed-effects-twfe-regression" class="level2">
+<h2 class="anchored" data-anchor-id="two-way-fixed-effects-twfe-regression">13. Two-way fixed effects (TWFE) regression</h2>
+<p>The original four-number idea generalizes to a full panel with 36 months:</p>
+<p><span class="math display">\[Y_{it}=\alpha_i+\lambda_t+\beta D_{it}+\varepsilon_{it}.\]</span></p>
+<ul>
+<li><span class="math inline">\(\alpha_i\)</span>: <strong>City fixed effect</strong>, which absorbs stable differences between cities.</li>
+<li><span class="math inline">\(\lambda_t\)</span>: <strong>Month fixed effect</strong>, which absorbs shocks common to all cities in a given month.</li>
+<li><span class="math inline">\(D_{it}\)</span>: 1 if the program is active in city <span class="math inline">\(i\)</span> at month <span class="math inline">\(t\)</span>.</li>
+<li><span class="math inline">\(\beta\)</span>: Our estimated average policy effect, in <strong>applications per 1,000</strong>.</li>
+</ul>
+<p>We use <code>C(city)</code> and <code>C(month)</code> in <code>statsmodels</code> to add the fixed-effect indicator variables.</p>
+<p><strong>Most important line:</strong> <code>cov_type="cluster"</code> with <code>groups=panel["city"]</code>. This allows observations from the same city to have correlated errors.</p>
+<p>Because all treated cities adopt in the same month, this simple TWFE design avoids the problematic staggered-adoption comparisons that can occur in more complicated policies.</p>
+<div id="faa96163" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.617895Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.617797Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.648118Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.647454Z&quot;}}" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit main specification on full 36-month panel.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>twfe <span class="op">=</span> smf.ols(</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"applications_per_1000 ~ treatment + C(city) + C(month)"</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>panel</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>).fit(cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: panel[<span class="st">"city"</span>]})</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>beta <span class="op">=</span> <span class="bu">float</span>(twfe.params[<span class="st">"treatment"</span>])</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>se <span class="op">=</span> <span class="bu">float</span>(twfe.bse[<span class="st">"treatment"</span>])</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>pval <span class="op">=</span> <span class="bu">float</span>(twfe.pvalues[<span class="st">"treatment"</span>])</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>ci <span class="op">=</span> twfe.conf_int().loc[<span class="st">"treatment"</span>].to_numpy()</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>true_full_att <span class="op">=</span> full_panel.loc[full_panel.treatment<span class="op">==</span><span class="dv">1</span>, <span class="st">"true_effect_hidden"</span>].mean()</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"TWFE full-panel ATT estimate: </span><span class="sc">{</span>beta<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"City-clustered SE: </span><span class="sc">{</span>se<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"95% CI: [</span><span class="sc">{</span>ci[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">, </span><span class="sc">{</span>ci[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">]"</span>)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"p-value: </span><span class="sc">{</span>pval<span class="sc">:.6g}</span><span class="ss">"</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"True average effect (simulation only): </span><span class="sc">{</span>true_full_att<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Difference from known truth: </span><span class="sc">{</span>beta<span class="op">-</span>true_full_att<span class="sc">:+.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>TWFE full-panel ATT estimate: 8.907
+City-clustered SE: 0.582
+95% CI: [7.766, 10.047]
+p-value: 7.20732e-53
+True average effect (simulation only): 9.400
+Difference from known truth: -0.493</code></pre>
+</div>
+</div>
+<p><a id="section-14"></a></p>
+</section>
+<section id="verify-equivalence-and-cluster-standard-errors" class="level2">
+<h2 class="anchored" data-anchor-id="verify-equivalence-and-cluster-standard-errors">14. Verify equivalence and cluster standard errors</h2>
+<p><strong>Check 1 — Same window, same estimand:</strong> With a balanced panel and a common policy date, a TWFE regression restricted to our 6+6 window gives the same coefficient as the manual four-mean DiD.</p>
+<p><strong>Check 2 — Standard errors differ:</strong> <code>fit()</code> without clustering treats each city-month error as independent after conditioning on regressors. If errors within a city are correlated, that SE can be misleading. We display both so you can see the distinction, not because one always has to be numerically larger.</p>
+<div id="3a0111b6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.649596Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.649484Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.680120Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.679625Z&quot;}}" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fit_window <span class="op">=</span> smf.ols(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"applications_per_1000 ~ treatment + C(city) + C(month)"</span>, data<span class="op">=</span>window</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>).fit(cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: window.city})</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>naive_fit <span class="op">=</span> smf.ols(</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"applications_per_1000 ~ treatment + C(city) + C(month)"</span>, data<span class="op">=</span>panel</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>).fit()</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Manual 6+6 DiD:"</span>, <span class="bu">round</span>(manual_did, <span class="dv">5</span>))</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"TWFE 6+6 coefficient:"</span>, <span class="bu">round</span>(fit_window.params[<span class="st">"treatment"</span>], <span class="dv">5</span>))</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Full-panel SE without clustering:"</span>, <span class="bu">round</span>(naive_fit.bse[<span class="st">"treatment"</span>], <span class="dv">5</span>))</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Full-panel city-clustered SE:"</span>, <span class="bu">round</span>(twfe.bse[<span class="st">"treatment"</span>], <span class="dv">5</span>))</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(manual_did, fit_window.params[<span class="st">"treatment"</span>], atol<span class="op">=</span><span class="fl">1e-9</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Manual 6+6 DiD: 6.13161
+TWFE 6+6 coefficient: 6.13161
+Full-panel SE without clustering: 0.41813
+Full-panel city-clustered SE: 0.58199</code></pre>
+</div>
+</div>
+<p><a id="section-15"></a></p>
+</section>
+<section id="event-study-one-effect-for-each-month" class="level2">
+<h2 class="anchored" data-anchor-id="event-study-one-effect-for-each-month">15. Event study: one effect for each month</h2>
+<p>A single <span class="math inline">\(\beta\)</span> averages effects over all post-treatment months. But our policy effect <strong>grows over time</strong>. An Event Study estimates a separate coefficient for each relative month:</p>
+<p><span class="math display">\[k=t-18.\]</span></p>
+<p>So month 17 corresponds to <span class="math inline">\(k=-1\)</span>, month 18 to <span class="math inline">\(k=0\)</span>, and month 20 to <span class="math inline">\(k=2\)</span>.</p>
+<p>The event-study regression includes:</p>
+<ul>
+<li>City fixed effects.</li>
+<li>Calendar-month fixed effects.</li>
+<li>Treated-group × relative-month indicators.</li>
+<li><strong>Event month −1 omitted as the reference</strong>.</li>
+</ul>
+<p><strong>Implementation detail:</strong> We include <em>all</em> observed relative months in the regression and only <strong>display</strong> a smaller range on the plot. If we omitted distant periods from the regression without binning them, we’d accidentally change the reference comparison.</p>
+<div id="14b49565" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.681361Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.681249Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.944701Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.944109Z&quot;}}" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>event_panel <span class="op">=</span> panel.copy()</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>event_panel[<span class="st">"event_time"</span>] <span class="op">=</span> event_panel[<span class="st">"month"</span>] <span class="op">-</span> policy_month</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>all_event_times <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="op">-</span>policy_month, months<span class="op">-</span>policy_month))</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>event_cols <span class="op">=</span> []</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> all_event_times:</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>:</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span>  <span class="co"># reference period</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> (<span class="ss">f"event_minus_</span><span class="sc">{</span><span class="op">-</span>k<span class="sc">}</span><span class="ss">"</span> <span class="cf">if</span> k <span class="op">&lt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="ss">f"event_plus_</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    event_panel[name] <span class="op">=</span> ((event_panel.ever_treated<span class="op">==</span><span class="dv">1</span>) <span class="op">&amp;</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                         (event_panel.event_time<span class="op">==</span>k)).astype(<span class="bu">int</span>)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    event_cols.append((k, name))</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>formula <span class="op">=</span> (<span class="st">"applications_per_1000 ~ "</span> <span class="op">+</span> <span class="st">" + "</span>.join(name <span class="cf">for</span> _, name <span class="kw">in</span> event_cols)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>           <span class="op">+</span> <span class="st">" + C(city) + C(month)"</span>)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>event_fit <span class="op">=</span> smf.ols(formula, data<span class="op">=</span>event_panel).fit(</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>    cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: event_panel.city})</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>records <span class="op">=</span> []</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, name <span class="kw">in</span> event_cols:</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>    records.append((k, <span class="bu">float</span>(event_fit.params[name]),</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>                    <span class="bu">float</span>(event_fit.bse[name])))</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>records.append((<span class="op">-</span><span class="dv">1</span>, <span class="fl">0.0</span>, np.nan))  <span class="co"># reference has no estimated SE</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>es <span class="op">=</span> pd.DataFrame(records, columns<span class="op">=</span>[<span class="st">"event_time"</span>, <span class="st">"estimate"</span>, <span class="st">"se"</span>]).sort_values(<span class="st">"event_time"</span>)</span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>es[<span class="st">"lower"</span>] <span class="op">=</span> es.estimate <span class="op">-</span> <span class="fl">1.96</span><span class="op">*</span>es.se</span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>es[<span class="st">"upper"</span>] <span class="op">=</span> es.estimate <span class="op">+</span> <span class="fl">1.96</span><span class="op">*</span>es.se</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot a readable range; coefficients were estimated using ALL event-time periods.</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a>plot_es <span class="op">=</span> es[es.event_time.between(<span class="op">-</span><span class="dv">10</span>, <span class="dv">12</span>)].copy()</span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">4.5</span>))</span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>ax.errorbar(plot_es.event_time, plot_es.estimate, yerr<span class="op">=</span><span class="fl">1.96</span><span class="op">*</span>plot_es.se,</span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>            marker<span class="op">=</span><span class="st">"o"</span>, linewidth<span class="op">=</span><span class="dv">1</span>, capsize<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">"Estimated (95% CI)"</span>)</span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>ax.plot(np.arange(<span class="dv">0</span>, <span class="dv">13</span>), <span class="dv">6</span><span class="op">+</span><span class="fl">.4</span><span class="op">*</span>np.arange(<span class="dv">0</span>, <span class="dv">13</span>),</span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a>        linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Known simulated average effect"</span>)</span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="op">-</span><span class="fl">.5</span>, color<span class="op">=</span><span class="st">"gray"</span>, linestyle<span class="op">=</span><span class="st">":"</span>)</span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Months relative to adoption (k)"</span>,</span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">"Estimated effect / 1,000"</span>, title<span class="op">=</span><span class="st">"Event study: pretrends and dynamic effects"</span>)</span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-16"></a></p>
+</section>
+<section id="pre-trend-diagnostic-what-it-can-and-cannot-prove" class="level2">
+<h2 class="anchored" data-anchor-id="pre-trend-diagnostic-what-it-can-and-cannot-prove">16. Pre-trend diagnostic: what it can and cannot prove</h2>
+<p>Look at the event-study coefficients for <strong>negative</strong> event times. They represent group differences relative to month −1 <em>before</em> policy adoption.</p>
+<p>We can also test whether the <strong>seven coefficients from k = −8 through −2</strong> are jointly zero. This avoids over-interpreting one isolated pre-period p-value.</p>
+<ul>
+<li>A small p-value is evidence against the zero-pretrend hypothesis.</li>
+<li>A large p-value <strong>is not proof</strong> that parallel trends holds.</li>
+<li>A low-powered test may fail to detect meaningful differential trends.</li>
+</ul>
+<p>We predefine the seven-month diagnostic rather than selecting leads after seeing the plot. See Roth (2022) in Further Reading.</p>
+<div id="6219773d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.945974Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.945867Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.950865Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.950374Z&quot;}}" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>pretest_names <span class="op">=</span> [<span class="ss">f"event_minus_</span><span class="sc">{</span><span class="op">-</span>k<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="op">-</span><span class="dv">8</span>, <span class="op">-</span><span class="dv">1</span>)]</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Build an explicit matrix R for the null hypothesis R * coefficients = 0.</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> np.zeros((<span class="bu">len</span>(pretest_names), <span class="bu">len</span>(event_fit.params)))</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row, name <span class="kw">in</span> <span class="bu">enumerate</span>(pretest_names):</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    R[row, event_fit.params.index.get_loc(name)] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>pretrend_test <span class="op">=</span> event_fit.wald_test(R, scalar<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Joint pretrend diagnostic (k=-8,...,-2):"</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Wald statistic: </span><span class="sc">{</span><span class="bu">float</span>(pretrend_test.statistic)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"p-value: </span><span class="sc">{</span><span class="bu">float</span>(pretrend_test.pvalue)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Interpretation: failing to reject does NOT establish parallel trends."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Joint pretrend diagnostic (k=-8,...,-2):
+Wald statistic: 12.864
+p-value: 0.0755
+Interpretation: failing to reject does NOT establish parallel trends.</code></pre>
+</div>
+</div>
+<p><a id="section-17"></a></p>
+</section>
+<section id="placebo-policy-date" class="level2">
+<h2 class="anchored" data-anchor-id="placebo-policy-date">17. Placebo policy date</h2>
+<p>A simple falsification exercise: pretend the policy started at <strong>month 10</strong>, but use <strong>only months 0–17</strong> (all before the actual policy).</p>
+<p>If the design is credible, we should not consistently see a large program effect before the program existed. One placebo result can still be nonzero due to random noise.</p>
+<p>This checks one threat to identification. It cannot rule out <em>new confounding that starts at month 18</em>.</p>
+<div id="8b65cb90" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.951924Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.951827Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.966296Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.965843Z&quot;}}" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>pre_policy <span class="op">=</span> panel.loc[panel.month <span class="op">&lt;</span> policy_month].copy()</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>pre_policy[<span class="st">"fake_treatment"</span>] <span class="op">=</span> (</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    (pre_policy.ever_treated<span class="op">==</span><span class="dv">1</span>) <span class="op">&amp;</span> (pre_policy.month<span class="op">&gt;=</span><span class="dv">10</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>).astype(<span class="bu">int</span>)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>placebo_fit <span class="op">=</span> smf.ols(</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"applications_per_1000 ~ fake_treatment + C(city) + C(month)"</span>, data<span class="op">=</span>pre_policy</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>).fit(cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: pre_policy.city})</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Pre-policy placebo coefficient: </span><span class="sc">{</span>placebo_fit<span class="sc">.</span>params[<span class="st">'fake_treatment'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"95% CI: </span><span class="sc">{</span>placebo_fit<span class="sc">.</span>conf_int()<span class="sc">.</span>loc[<span class="st">'fake_treatment'</span>]<span class="sc">.</span><span class="bu">round</span>(<span class="dv">3</span>)<span class="sc">.</span>tolist()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"p-value: </span><span class="sc">{</span>placebo_fit<span class="sc">.</span>pvalues[<span class="st">'fake_treatment'</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Pre-policy placebo coefficient: -0.544
+95% CI: [-1.871, 0.784]
+p-value: 0.4221</code></pre>
+</div>
+</div>
+<p><a id="section-18"></a></p>
+</section>
+<section id="negative-control-outcome" class="level2">
+<h2 class="anchored" data-anchor-id="negative-control-outcome">18. Negative-control outcome</h2>
+<p>A <strong>negative-control outcome</strong> is an outcome the policy should not plausibly change, but which could respond to some of the same unobserved shocks.</p>
+<p>Our synthetic data include <code>rental_inquiries_per_1000</code>. The generator never adds a homebuyer-program effect to this outcome.</p>
+<p>A large apparent policy effect here would warn us of shared confounding or a measurement problem. A near-zero result is reassuring but <strong>does not validate</strong> all assumptions.</p>
+<div id="2e764694" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.967387Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.967289Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:24.989389Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:24.988846Z&quot;}}" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>negative_fit <span class="op">=</span> smf.ols(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rental_inquiries_per_1000 ~ treatment + C(city) + C(month)"</span>, data<span class="op">=</span>panel</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>).fit(cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: panel.city})</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Negative-control outcome estimate: </span><span class="sc">{</span>negative_fit<span class="sc">.</span>params[<span class="st">'treatment'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"95% CI: </span><span class="sc">{</span>negative_fit<span class="sc">.</span>conf_int()<span class="sc">.</span>loc[<span class="st">'treatment'</span>]<span class="sc">.</span><span class="bu">round</span>(<span class="dv">3</span>)<span class="sc">.</span>tolist()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"p-value: </span><span class="sc">{</span>negative_fit<span class="sc">.</span>pvalues[<span class="st">'treatment'</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Negative-control outcome estimate: 0.036
+95% CI: [-0.358, 0.431]
+p-value: 0.8567</code></pre>
+</div>
+</div>
+<p><a id="section-19"></a></p>
+</section>
+<section id="deliberately-violate-parallel-trends" class="level2">
+<h2 class="anchored" data-anchor-id="deliberately-violate-parallel-trends">19. Deliberately violate parallel trends</h2>
+<p>Let’s create an <strong>intentionally invalid</strong> dataset: suppose treated cities have an extra upward trend of <strong>+0.40 applications per 1,000 per month</strong> for a reason unrelated to the homebuyer program.</p>
+<p>We add this city-group-specific trend to the observed outcome while keeping the <strong>true policy effect unchanged</strong>.</p>
+<p>The treated cities would then have grown faster <strong>even without</strong> the program. The DiD estimate will attribute some of that differential growth to the program and become biased.</p>
+<p>This is a <strong>thought experiment</strong>, not an adjustment you should make to actual observed data.</p>
+<div id="1262e2fd" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:24.990594Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:24.990488Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.183841Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.183240Z&quot;}}" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>bad_panel <span class="op">=</span> panel.copy()</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>bad_panel[<span class="st">"biased_outcome"</span>] <span class="op">=</span> (</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    bad_panel.applications_per_1000 <span class="op">+</span> <span class="fl">0.40</span><span class="op">*</span>bad_panel.ever_treated<span class="op">*</span>bad_panel.month</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>bad_fit <span class="op">=</span> smf.ols(</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"biased_outcome ~ treatment + C(city) + C(month)"</span>, data<span class="op">=</span>bad_panel</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>).fit(cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: bad_panel.city})</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Clean estimate: </span><span class="sc">{</span>beta<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimate after introducing a differential untreated trend: </span><span class="sc">{</span>bad_fit<span class="sc">.</span>params[<span class="st">'treatment'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Policy's true ATT was NOT changed: </span><span class="sc">{</span>true_full_att<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"New estimation bias vs. truth: </span><span class="sc">{</span>bad_fit<span class="sc">.</span>params[<span class="st">'treatment'</span>]<span class="op">-</span>true_full_att<span class="sc">:+.3f}</span><span class="ss">"</span>)</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>bad_means <span class="op">=</span> bad_panel.groupby([<span class="st">"month"</span>, <span class="st">"ever_treated"</span>])[<span class="st">"biased_outcome"</span>].mean().unstack()</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">4</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, means, title <span class="kw">in</span> <span class="bu">zip</span>(axes, [monthly_means, bad_means],</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>                           [<span class="st">"Clean example"</span>, <span class="st">"Parallel trends deliberately violated"</span>]):</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>    ax.plot(means.index, means[<span class="dv">0</span>], label<span class="op">=</span><span class="st">"Control"</span>)</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>    ax.plot(means.index, means[<span class="dv">1</span>], label<span class="op">=</span><span class="st">"Treated"</span>)</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>    ax.axvline(policy_month<span class="op">-</span><span class="fl">.5</span>, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>title, xlabel<span class="op">=</span><span class="st">"Month"</span>)</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Applications per 1,000"</span>)</span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend()</span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Clean estimate: 8.907
+Estimate after introducing a differential untreated trend: 16.107
+Policy's true ATT was NOT changed: 9.400
+New estimation bias vs. truth: +6.707</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-18-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-20"></a></p>
+</section>
+<section id="sensitivity-to-choosing-different-time-windows" class="level2">
+<h2 class="anchored" data-anchor-id="sensitivity-to-choosing-different-time-windows">20. Sensitivity to choosing different time windows</h2>
+<p>A policy effect may change with time. Therefore, estimates from <strong>different windows</strong> need not be identical—and they can target <strong>different average treatment effects</strong>.</p>
+<p>We compare symmetric windows around month 18: 6, 9, 12, and 18 months before and after. In this synthetic example we can also show each window’s hidden true post-period ATT for learning. In real data, that truth column would not exist.</p>
+<div id="c2227f92" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.185131Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.185023Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.276170Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.275537Z&quot;}}" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>window_results<span class="op">=</span>[]</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> half_width <span class="kw">in</span> [<span class="dv">6</span>, <span class="dv">9</span>, <span class="dv">12</span>, <span class="dv">18</span>]:</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    start <span class="op">=</span> policy_month <span class="op">-</span> half_width</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    stop <span class="op">=</span> policy_month <span class="op">+</span> half_width <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    tmp <span class="op">=</span> panel.loc[panel.month.between(start, stop)].copy()</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    gm <span class="op">=</span> tmp.groupby([<span class="st">"ever_treated"</span>, <span class="st">"post"</span>])[<span class="st">"applications_per_1000"</span>].mean()</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    est <span class="op">=</span> (gm[<span class="dv">1</span>,<span class="dv">1</span>]<span class="op">-</span>gm[<span class="dv">1</span>,<span class="dv">0</span>])<span class="op">-</span>(gm[<span class="dv">0</span>,<span class="dv">1</span>]<span class="op">-</span>gm[<span class="dv">0</span>,<span class="dv">0</span>])</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    actual <span class="op">=</span> full_panel.loc[</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>        (full_panel.treatment<span class="op">==</span><span class="dv">1</span>) <span class="op">&amp;</span> full_panel.month.between(policy_month, stop),</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"true_effect_hidden"</span>].mean()</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    window_results.append((half_width, <span class="bu">round</span>(est,<span class="dv">3</span>), <span class="bu">round</span>(actual,<span class="dv">3</span>)))</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>window_table <span class="op">=</span> pd.DataFrame(window_results,</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>    columns<span class="op">=</span>[<span class="st">"Months each side"</span>, <span class="st">"Estimated DiD"</span>, <span class="st">"Hidden true ATT"</span>])</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(window_table.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>window_table.plot(x<span class="op">=</span><span class="st">"Months each side"</span>, y<span class="op">=</span>[<span class="st">"Estimated DiD"</span>, <span class="st">"Hidden true ATT"</span>],</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>                  marker<span class="op">=</span><span class="st">"o"</span>, title<span class="op">=</span><span class="st">"Different windows answer different dynamic-effect questions"</span>)</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Applications per 1,000"</span>)</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> Months each side  Estimated DiD  Hidden true ATT
+                6          6.132              7.0
+                9          7.313              7.6
+               12          7.586              8.2
+               18          8.907              9.4</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-19-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-21"></a></p>
+</section>
+<section id="bootstrap-cities-not-city-month-rows" class="level2">
+<h2 class="anchored" data-anchor-id="bootstrap-cities-not-city-month-rows">21. Bootstrap cities, not city-month rows</h2>
+<p><strong>Bootstrap</strong> is a way to estimate uncertainty by repeatedly resampling observations from the data.</p>
+<p>Because the assignment unit is <strong>city</strong>, resample <strong>cities within each treatment group</strong>, not individual city-month rows. This preserves each city’s pre/post time series inside its computed <code>change</code>.</p>
+<p>In each bootstrap repetition:</p>
+<ol type="1">
+<li>Sample 22 treated-city changes with replacement.</li>
+<li>Sample 23 control-city changes with replacement.</li>
+<li>Compute the difference between the two average changes.</li>
+</ol>
+<p>The middle 95% of the resulting estimates is a <strong>percentile bootstrap interval</strong>. It is an approximation and does not solve a violation of parallel trends.</p>
+<div id="e7ed320d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.277508Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.277390Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.424632Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.424051Z&quot;}}" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>bootstrap_rng <span class="op">=</span> np.random.default_rng(<span class="dv">123</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> <span class="dv">2000</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>boot_effects <span class="op">=</span> np.empty(B)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b <span class="kw">in</span> <span class="bu">range</span>(B):</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    sample_t <span class="op">=</span> bootstrap_rng.choice(changes_t, size<span class="op">=</span><span class="bu">len</span>(changes_t), replace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    sample_c <span class="op">=</span> bootstrap_rng.choice(changes_c, size<span class="op">=</span><span class="bu">len</span>(changes_c), replace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>    boot_effects[b] <span class="op">=</span> sample_t.mean() <span class="op">-</span> sample_c.mean()</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>boot_ci <span class="op">=</span> np.quantile(boot_effects, [<span class="fl">0.025</span>, <span class="fl">0.975</span>])</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Manual DiD:"</span>, <span class="bu">round</span>(manual_did,<span class="dv">3</span>))</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"City-level Welch 95% CI:"</span>, <span class="bu">tuple</span>(np.<span class="bu">round</span>(city_ci,<span class="dv">3</span>)))</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"City-level bootstrap 95% CI:"</span>, <span class="bu">tuple</span>(np.<span class="bu">round</span>(boot_ci,<span class="dv">3</span>)))</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>plt.hist(boot_effects, bins<span class="op">=</span><span class="dv">30</span>, alpha<span class="op">=</span><span class="fl">.8</span>)</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>plt.axvline(manual_did, linestyle<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"Observed DiD"</span>)</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>plt.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"gray"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Bootstrap DiD"</span>)</span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Number of resamples"</span>)</span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Uncertainty from resampling cities"</span>)</span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Manual DiD: 6.132
+City-level Welch 95% CI: (np.float64(4.722), np.float64(7.541))
+City-level bootstrap 95% CI: (np.float64(4.852), np.float64(7.438))</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-20-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-22"></a></p>
+</section>
+<section id="permutation-test-and-its-assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="permutation-test-and-its-assumptions">22. Permutation test and its assumptions</h2>
+<p>Our <strong>simulated</strong> policy assignment was made by randomly choosing exactly 22 of 45 cities. Therefore, we can illustrate a <strong>randomization (permutation) test</strong> of the sharp null hypothesis that the program has <strong>no effect for any city</strong>.</p>
+<p>Hold the 45 observed city changes fixed. Repeat the original assignment rule: randomly label 22 cities treated, 23 control. See how often a shuffled estimate is as extreme as the observed estimate.</p>
+<p><strong>Important limitation:</strong> In a real policy rollout, cities are often <strong>not</strong> chosen randomly. Without a defensible assignment mechanism or exchangeability assumptions, this permutation p-value should <strong>not</strong> be treated as valid causal inference.</p>
+<div id="eafe4a70" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.426141Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.426018Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.547479Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.546862Z&quot;}}" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>perm_rng <span class="op">=</span> np.random.default_rng(<span class="dv">987</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>all_changes <span class="op">=</span> city_means.sort_values(<span class="st">"city"</span>)[<span class="st">"change"</span>].to_numpy()</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> <span class="dv">3000</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>permuted <span class="op">=</span> np.empty(R)</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> <span class="bu">range</span>(R):</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    indices <span class="op">=</span> perm_rng.permutation(n_cities)</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    fake_t <span class="op">=</span> all_changes[indices[:n_treated]]</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>    fake_c <span class="op">=</span> all_changes[indices[n_treated:]]</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>    permuted[r] <span class="op">=</span> fake_t.mean() <span class="op">-</span> fake_c.mean()</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>perm_pval <span class="op">=</span> (<span class="dv">1</span> <span class="op">+</span> np.<span class="bu">sum</span>(np.<span class="bu">abs</span>(permuted) <span class="op">&gt;=</span> <span class="bu">abs</span>(manual_did))) <span class="op">/</span> (R <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Observed 6+6 DiD: </span><span class="sc">{</span>manual_did<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Two-sided permutation p-value: </span><span class="sc">{</span>perm_pval<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>plt.hist(permuted, bins<span class="op">=</span><span class="dv">35</span>)</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>plt.axvline(manual_did, color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Observed"</span>)</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>plt.axvline(<span class="op">-</span>manual_did, color<span class="op">=</span><span class="st">"gray"</span>, linestyle<span class="op">=</span><span class="st">":"</span>, label<span class="op">=</span><span class="st">"Negative observed"</span>)</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Null distribution under randomized city assignment"</span>)</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Permuted DiD"</span>)</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Observed 6+6 DiD: 6.132
+Two-sided permutation p-value: 0.0003</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-21-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a id="section-23"></a></p>
+</section>
+<section id="heterogeneous-treatment-effects" class="level2">
+<h2 class="anchored" data-anchor-id="heterogeneous-treatment-effects">23. Heterogeneous treatment effects</h2>
+<p>Maybe the policy helps certain cities more than others.</p>
+<p>Before the policy, we measured <code>low_affordability</code> from a fixed affordability index. We deliberately generated an extra <strong>+2 applications per 1,000</strong> effect in low-affordability cities relative to high-affordability cities.</p>
+<p>A simple <em>pre-specified</em> interaction regression is:</p>
+<p><span class="math display">\[Y_{it}=\alpha_i+\lambda_t+\beta D_{it}+\delta(D_{it}\times LowAffordability_i)+\varepsilon_{it}.\]</span></p>
+<ul>
+<li><span class="math inline">\(\beta\)</span>: estimated effect for higher-affordability cities (Low=0).</li>
+<li><span class="math inline">\(\delta\)</span>: estimated <strong>difference in policy effect</strong> between low- and higher-affordability cities.</li>
+<li><span class="math inline">\(\beta+\delta\)</span>: estimated effect in low-affordability cities.</li>
+</ul>
+<p><strong>Do not</strong> claim a real subgroup difference merely because one subgroup is significant and the other is not. Examine the <strong>interaction coefficient and its uncertainty</strong>.</p>
+<div id="1308bf48" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.548717Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.548596Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.573690Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.573241Z&quot;}}" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>hetero_fit <span class="op">=</span> smf.ols(</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"applications_per_1000 ~ treatment + treatment:low_affordability + C(city) + C(month)"</span>,</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>panel</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>).fit(cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: panel.city})</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>base_het <span class="op">=</span> <span class="bu">float</span>(hetero_fit.params[<span class="st">"treatment"</span>])</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>diff_het <span class="op">=</span> <span class="bu">float</span>(hetero_fit.params[<span class="st">"treatment:low_affordability"</span>])</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimated effect (higher affordability): </span><span class="sc">{</span>base_het<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimated extra effect (low affordability): </span><span class="sc">{</span>diff_het<span class="sc">:+.3f}</span><span class="ss">"</span>)</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimated effect (low affordability): </span><span class="sc">{</span>base_het<span class="op">+</span>diff_het<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Interaction p-value: </span><span class="sc">{</span>hetero_fit<span class="sc">.</span>pvalues[<span class="st">'treatment:low_affordability'</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"True simulated group effect difference: +2.000"</span>)</span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Caution: subgroup contrasts can have wide uncertainty with only 45 cities."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Estimated effect (higher affordability): 8.685
+Estimated extra effect (low affordability): +0.348
+Estimated effect (low affordability): 9.033
+Interaction p-value: 0.6825
+True simulated group effect difference: +2.000
+Caution: subgroup contrasts can have wide uncertainty with only 45 cities.</code></pre>
+</div>
+</div>
+<p><a id="section-24"></a></p>
+</section>
+<section id="city-weighted-vs-population-weighted-effects" class="level2">
+<h2 class="anchored" data-anchor-id="city-weighted-vs-population-weighted-effects">24. City-weighted vs population-weighted effects</h2>
+<p>We have defined the primary ATT as the average effect across <strong>treated city-month observations</strong>. That gives equal weight to a city with 20,000 eligible residents and a city with 100,000.</p>
+<p>A different policy question is: <strong>What is the effect for the average eligible resident in treated cities?</strong> Then a city with more eligible residents should receive greater weight.</p>
+<p>Because our outcome is applications <strong>per 1,000 eligible residents</strong>, a resident-weighted mean is sensible when populations are measured reliably and are fixed before the policy.</p>
+<p>We estimate a weighted city + month fixed-effects model using <strong>fixed pre-policy eligible population weights</strong>. This changes the estimand. Neither weighting scheme is universally ‘correct.’</p>
+<div id="dee59fa0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.574945Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.574834Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.600348Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.599810Z&quot;}}" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>weighted_fit <span class="op">=</span> smf.wls(</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"applications_per_1000 ~ treatment + C(city) + C(month)"</span>,</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>panel, weights<span class="op">=</span>panel.eligible_population</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>).fit(cov_type<span class="op">=</span><span class="st">"cluster"</span>, cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: panel.city})</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>weighted_beta <span class="op">=</span> <span class="bu">float</span>(weighted_fit.params[<span class="st">"treatment"</span>])</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>truth_rows <span class="op">=</span> full_panel.loc[full_panel.treatment<span class="op">==</span><span class="dv">1</span>]</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>weighted_truth <span class="op">=</span> np.average(truth_rows.true_effect_hidden,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>                            weights<span class="op">=</span>truth_rows.eligible_population)</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Equal-city TWFE estimate: </span><span class="sc">{</span>beta<span class="sc">:.3f}</span><span class="ss"> | hidden ATT: </span><span class="sc">{</span>true_full_att<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Population-weighted TWFE: </span><span class="sc">{</span>weighted_beta<span class="sc">:.3f}</span><span class="ss"> | hidden ATT: </span><span class="sc">{</span>weighted_truth<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Different weights answer different policy questions."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Equal-city TWFE estimate: 8.907 | hidden ATT: 9.400
+Population-weighted TWFE: 9.166 | hidden ATT: 9.429
+Different weights answer different policy questions.</code></pre>
+</div>
+</div>
+<p><a id="section-25"></a></p>
+</section>
+<section id="power-analysis-after-designing-the-study" class="level2">
+<h2 class="anchored" data-anchor-id="power-analysis-after-designing-the-study">25. Power analysis after designing the study</h2>
+<p>Return to the <strong>pre-specified</strong> power calculation in Section 06.</p>
+<ul>
+<li>We assumed an SD of <strong>5</strong> in city-level before/after changes.</li>
+<li>That design assumption produced an MDE around a few applications per 1,000.</li>
+<li>The synthetic program’s full post-period average effect is around <strong>9.4</strong>, but that truth was <strong>unknown</strong> when we planned the study.</li>
+</ul>
+<p>We can compare <strong>planned detectable effect</strong>, <strong>observed estimate</strong>, and <strong>confidence interval</strong>. But we should <strong>not replace</strong> the pre-study power calculation with ‘observed power’ computed from the significant estimate; observed power adds little information beyond the p-value.</p>
+<p>Moreover, statistical power does not repair <strong>bias</strong> due to parallel-trends violations, attrition, anticipation, or spillovers.</p>
+<div id="233ca1b4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.601628Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.601515Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.604963Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.604525Z&quot;}}" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>planning_table <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Design or outcome"</span>: [<span class="st">"Cities"</span>, <span class="st">"Design MDE (approx)"</span>, <span class="st">"Observed full-panel ATT"</span>,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"Observed 95% CI low"</span>, <span class="st">"Observed 95% CI high"</span>, <span class="st">"Known simulated true ATT"</span>],</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Value"</span>: [<span class="bu">str</span>(n_cities), <span class="ss">f"</span><span class="sc">{</span>planned_mde_approx<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="ss">f"</span><span class="sc">{</span>beta<span class="sc">:.2f}</span><span class="ss">"</span>,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f"</span><span class="sc">{</span>ci[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="ss">f"</span><span class="sc">{</span>ci[<span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="ss">f"</span><span class="sc">{</span>true_full_att<span class="sc">:.2f}</span><span class="ss">"</span>]</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(planning_table.to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       Design or outcome Value
+                  Cities    45
+     Design MDE (approx)  4.18
+ Observed full-panel ATT  8.91
+     Observed 95% CI low  7.77
+    Observed 95% CI high 10.05
+Known simulated true ATT  9.40</code></pre>
+</div>
+</div>
+<p><a id="section-26"></a></p>
+</section>
+<section id="threats-anticipation-spillovers-and-post-treatment-controls" class="level2">
+<h2 class="anchored" data-anchor-id="threats-anticipation-spillovers-and-post-treatment-controls">26. Threats: anticipation, spillovers, and post-treatment controls</h2>
+<p><strong>Three practical examples that challenge the causal story:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Threat</th>
+<th>Example</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Anticipation</td>
+<td>Buyers postpone mortgage applications until the subsidy begins</td>
+<td>Check announcement timing; consider excluding an anticipation window</td>
+</tr>
+<tr class="even">
+<td>Spillovers</td>
+<td>Homebuyers move from a control city into a treated city</td>
+<td>Examine geography and migration; redefine comparison units if needed</td>
+</tr>
+<tr class="odd">
+<td>Concurrent program</td>
+<td>Treated cities also cut transaction taxes in month 18</td>
+<td>Find other policies / comparison designs; DiD alone cannot separate effects</td>
+</tr>
+<tr class="even">
+<td>Differential measurement</td>
+<td>One group changes application reporting rules</td>
+<td>Audit data generation and logs</td>
+</tr>
+<tr class="odd">
+<td>Post-treatment adjustment</td>
+<td>You control for loan-officer staffing, which itself increased due to the policy</td>
+<td>Avoid conditioning on variables changed by treatment when estimating the total effect</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why are post-treatment controls risky?</strong> If the program increases staff, and staff increases applications, controlling for staff removes part of the very effect we want to estimate.</p>
+<p><strong>Advanced note (optional):</strong> If cities adopt at different dates, standard TWFE/event study estimates can be problematic under heterogeneous effects. This notebook intentionally uses a <strong>common</strong> policy start. Later projects can introduce group-time ATT methods.</p>
+<p><a id="section-27"></a></p>
+</section>
+<section id="the-policy-decision-and-uncertainty" class="level2">
+<h2 class="anchored" data-anchor-id="the-policy-decision-and-uncertainty">27. The policy decision and uncertainty</h2>
+<p>The study asks whether the <strong>rate of applications</strong> rose—not whether the program improved affordability, increased completed home purchases, or generated a positive financial return.</p>
+<p>A positive DiD estimate, with a confidence interval above zero, would support an increase in applications <strong>conditional on the causal assumptions</strong>. Before implementing a real program, a decision-maker would still need:</p>
+<ul>
+<li>Program cost, budget constraints, uptake, and administrative burden.</li>
+<li><strong>Completed loans and purchases</strong>, not only applications (applications may be rejected).</li>
+<li>Equity and distributional outcomes, including impacts by housing affordability.</li>
+<li>Evidence about spillovers, displacement, and local market supply.</li>
+</ul>
+<p>We show a <strong>mechanical conversion</strong> from a per-1,000 estimated rate to an estimated number of additional monthly applications across treated cities. This is <strong>not</strong> a cost-benefit calculation and must not be mistaken for actual observed loan originations.</p>
+<div id="53a13296" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.606047Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.605947Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.608854Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.608398Z&quot;}}" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>treated_pop <span class="op">=</span> (city_table.loc[city_table.ever_treated<span class="op">==</span><span class="dv">1</span>, <span class="st">"eligible_population"</span>].<span class="bu">sum</span>())</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>extra_monthly_apps <span class="op">=</span> beta <span class="op">*</span> treated_pop <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Treated-city eligible population (synthetic): </span><span class="sc">{</span>treated_pop<span class="sc">:,}</span><span class="ss">"</span>)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimated ATT: </span><span class="sc">{</span>beta<span class="sc">:.2f}</span><span class="ss"> additional monthly applications / 1,000"</span>)</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mechanical implied additional applications/month: </span><span class="sc">{</span>extra_monthly_apps<span class="sc">:,.0f}</span><span class="ss">"</span>)</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"This extrapolation is illustrative; not a prediction about real policy implementation."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Treated-city eligible population (synthetic): 1,186,135
+Estimated ATT: 8.91 additional monthly applications / 1,000
+Mechanical implied additional applications/month: 10,565
+This extrapolation is illustrative; not a prediction about real policy implementation.</code></pre>
+</div>
+</div>
+<p><a id="section-28"></a></p>
+</section>
+<section id="common-did-mistakes-a-checklist" class="level2">
+<h2 class="anchored" data-anchor-id="common-did-mistakes-a-checklist">28. Common DiD mistakes: a checklist</h2>
+<p>Before reporting a DiD number, check these common errors:</p>
+<ol type="1">
+<li><strong>Wrong question:</strong> Calling the treated group’s before/after change a causal effect.</li>
+<li><strong>Wrong unit:</strong> Treating 1,620 city-month rows as 1,620 independent cities.</li>
+<li><strong>No pre-policy design:</strong> Choosing the outcome, window, or subgroup after seeing results.</li>
+<li><strong>Assumptions ignored:</strong> Treating a pretrend plot or p-value as proof of parallel trends.</li>
+<li><strong>Wrong estimand:</strong> Comparing a 6-month effect to the 18-month ATT without noting they differ.</li>
+<li><strong>Unjustified controls:</strong> Conditioning on outcomes or covariates changed by the program.</li>
+<li><strong>Wrong comparator:</strong> Using cities that also adopt the policy without handling timing.</li>
+<li><strong>Overclaiming:</strong> Calling extra applications equal to additional approved loans or social welfare.</li>
+</ol>
+<p><strong>Interview habit:</strong> State your estimand, unit of treatment, identification assumption, inference method, diagnostics, and limitations in that order.</p>
+<p><a id="section-29"></a></p>
+</section>
+<section id="end-to-end-summary-table" class="level2">
+<h2 class="anchored" data-anchor-id="end-to-end-summary-table">29. End-to-end summary table</h2>
+<p>The table below summarizes the main estimates and checks using values generated <strong>by this run</strong>, not values copied from a previous run.</p>
+<p><strong>A successful diagnostic is not a guarantee of causal identification.</strong> It only provides a piece of evidence about the assumptions.</p>
+<div id="b7005b24" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T05:14:25.609811Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T05:14:25.609714Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T05:14:25.613823Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T05:14:25.613351Z&quot;}}" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> pd.DataFrame([</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Manual DiD (first 6 post months)"</span>, manual_did, <span class="st">"Target: 6-month ATT"</span>),</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"TWFE (all 18 post months)"</span>, beta, <span class="st">"City-clustered main estimate"</span>),</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Known true ATT (simulation only)"</span>, true_full_att, <span class="st">"Not observed in real data"</span>),</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Pre-policy placebo estimate"</span>, <span class="bu">float</span>(placebo_fit.params[<span class="st">'fake_treatment'</span>]), <span class="st">"Should be near zero"</span>),</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Negative-control outcome estimate"</span>, <span class="bu">float</span>(negative_fit.params[<span class="st">'treatment'</span>]), <span class="st">"Should be near zero"</span>),</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Biased DiD with invalid trends"</span>, <span class="bu">float</span>(bad_fit.params[<span class="st">'treatment'</span>]), <span class="st">"Not a valid causal estimate"</span>),</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Population-weighted ATT estimate"</span>, weighted_beta, <span class="st">"Different target population"</span>),</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>], columns<span class="op">=</span>[<span class="st">"Analysis"</span>, <span class="st">"Estimate per 1,000"</span>, <span class="st">"Interpretation"</span>])</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary.<span class="bu">round</span>(<span class="dv">3</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Takeaway: The full-sample DiD is useful only if the assumptions are plausible."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         Analysis  Estimate per 1,000               Interpretation
+ Manual DiD (first 6 post months)               6.132          Target: 6-month ATT
+        TWFE (all 18 post months)               8.907 City-clustered main estimate
+ Known true ATT (simulation only)               9.400    Not observed in real data
+      Pre-policy placebo estimate              -0.544          Should be near zero
+Negative-control outcome estimate               0.036          Should be near zero
+   Biased DiD with invalid trends              16.107  Not a valid causal estimate
+ Population-weighted ATT estimate               9.166  Different target population
+
+Takeaway: The full-sample DiD is useful only if the assumptions are plausible.</code></pre>
+</div>
+</div>
+<p><a id="section-30"></a></p>
+</section>
+<section id="mle-economist-data-scientist-interview-practice" class="level2">
+<h2 class="anchored" data-anchor-id="mle-economist-data-scientist-interview-practice">30. MLE / economist / data scientist interview practice</h2>
+<p><strong>Try answering these without looking at the explanations.</strong></p>
+<ol type="1">
+<li><strong>Why is DiD better than before/after?</strong> What common shocks does the control group remove?</li>
+<li><strong>What does parallel trends mean?</strong> Must the treated and control groups have equal baseline outcomes?</li>
+<li><strong>What is the ATT?</strong> Who does it refer to in this city-level program?</li>
+<li><strong>Why cluster standard errors by city?</strong> What goes wrong if you use the city-month row count as the independent sample size?</li>
+<li><strong>Why do full-panel TWFE and the 6+6 manual calculation differ?</strong> What happens when effects grow over time?</li>
+<li><strong>What does an Event Study show?</strong> Does a large pretrend p-value prove parallel trends?</li>
+<li><strong>What do placebo-date and negative-control tests check?</strong> What can they not rule out?</li>
+<li><strong>Why is the intentionally biased example wrong?</strong> What missing counterfactual trend causes bias?</li>
+<li><strong>How should you handle staggered policy adoption?</strong> Why is standard TWFE potentially misleading?</li>
+<li><strong>How would you explain a significant rise in applications to a policy leader?</strong> What additional outcomes would be required to judge program value?</li>
+</ol>
+<p><strong>Short answer template:</strong> <em>“We estimated the average change attributable to policy adoption using treated and control cities. We adjusted for stable city differences and shared month shocks, clustered uncertainty by city, and checked pretrends and falsification outcomes. The conclusion still depends on the parallel-trends and no-spillover assumptions.”</em></p>
+<p><a id="section-31"></a></p>
+</section>
+<section id="further-reading-and-next-exercises" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading-and-next-exercises">31. Further reading and next exercises</h2>
+<section id="recommended-sources" class="level3">
+<h3 class="anchored" data-anchor-id="recommended-sources">Recommended sources</h3>
+<ul>
+<li><a href="https://cway999.github.io/WeiToLearning/projects/11-did-homebuyer/project.html">Original WeiToLearning Homebuyer DiD tutorial</a> — the source scenario that inspired this extension.</li>
+<li><a href="https://www.aeaweb.org/articles?id=10.1257/aeri.20210236">Roth (2022), <em>Pretest with Caution</em></a> — why insignificant pretrends do not establish parallel trends.</li>
+<li><a href="https://arxiv.org/abs/1803.09015">Callaway &amp; Sant’Anna (2021), <em>Difference-in-Differences with Multiple Time Periods</em></a> — how to handle more complex treatment timing and heterogeneous effects.</li>
+</ul>
+</section>
+<section id="exercises" class="level3">
+<h3 class="anchored" data-anchor-id="exercises">Exercises</h3>
+<ol type="1">
+<li>Change the generated effect from <code>6 + .4 × months_since_start</code> to <strong>a constant +8</strong>. Does the Event Study become flatter?</li>
+<li>Increase untreated city-trend variability from <code>0.10</code> to <code>0.30</code>. What happens to pretrends, standard errors, and estimates?</li>
+<li>Change the fake policy start date from 10 to 8. Do you expect identical results?</li>
+<li>Turn on a spillover to a few control cities. What happens to your estimated ATT?</li>
+<li>Compare city-weighted and population-weighted results and explain the target population in each case.</li>
+</ol>
+<p><strong>What we intentionally did not add:</strong> propensity-score matching, synthetic control, doubly robust estimators, staggered-adoption estimators, and machine-learning nuisance models. Those are useful later, but mastering this DiD example is the best first step.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
